@@ -6360,9 +6360,11 @@
       border: none;
       border-radius: 16px;
       padding: 22px 24px;
-      height: auto;
-      min-height: 250px;
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    .my-work-card {
+      min-height: 250px;
     }
 
     .activity-card:hover {
@@ -6637,13 +6639,15 @@
       .activity-card,
       .topic-card,
       .my-work-card {
-        height: auto;
-        min-height: auto;
         padding: 18px;
         gap: 12px;
         border-radius: 16px;
         background: #131519;
         border: none;
+      }
+
+      .my-work-card {
+        min-height: auto;
       }
 
       .subject-tag,
@@ -6736,8 +6740,6 @@
       .topic-card,
       .my-work-card {
         padding: 16px;
-        height: auto;
-        min-height: auto;
       }
     }
 
