@@ -7689,6 +7689,14 @@
   .app .toolbar .custom-select-trigger span, .app .topics-toolbar .custom-select-trigger span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
   .app .custom-select-menu {background:#131519;border-color:var(--oi-line);}
   .app .toolbar .custom-select-menu,.app .topics-toolbar .custom-select-menu {left:auto;right:0;min-width:min(280px,calc(100vw - 40px));}
+  :is(#subjectMenu, #topicFilterSubjectMenu) {
+    max-height: min(260px, 42dvh, var(--discipline-menu-space, 260px));
+    overscroll-behavior-y: contain;
+  }
+  :is(#subjectMenu, #topicFilterSubjectMenu).opens-above {
+    top: auto;
+    bottom: calc(100% + 5px);
+  }
   .app .custom-select-option {min-height:44px;}
   .app .tabs-wrapper,.app .topics-filter-tabs {margin:0; padding:0; width:100%; border:0; overflow:visible;}
   .app .tabs,.app .topics-filter-tabs {display:flex; width:100%; min-width:0; padding:3px; gap:2px; background:#131519; border:1px solid var(--oi-line); border-radius:13px;}
@@ -8874,7 +8882,8 @@
 
       <!-- Submenu Filtro de Disciplinas -->
       <div class="custom-select-container toolbar-select" id="subjectDropdown">
-        <button type="button" class="custom-select-trigger" id="subjectTrigger">
+        <button type="button" class="custom-select-trigger" id="subjectTrigger"
+                aria-controls="subjectMenu" aria-expanded="false">
           <span id="selectedSubjectLabel">Todas as disciplinas</span>
           <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="6 9 12 15 18 9"/>
@@ -8966,7 +8975,8 @@
         </div>
 
         <div class="custom-select-container toolbar-select" id="topicFilterSubjectDropdown">
-          <button type="button" class="custom-select-trigger" id="topicFilterSubjectTrigger">
+          <button type="button" class="custom-select-trigger" id="topicFilterSubjectTrigger"
+                  aria-controls="topicFilterSubjectMenu" aria-expanded="false">
             <span id="topicFilterSubjectLabel">Todas as disciplinas</span>
             <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="6 9 12 15 18 9"/>
@@ -12818,9 +12828,36 @@
       menu.style.bottom = "auto";
     }
 
+    function positionOpenDisciplineMenu() {
+      if (!mobileSheetMedia.matches) return;
+      const menu = $("#subjectMenu.open, #topicFilterSubjectMenu.open");
+      if (!menu) return;
+      const trigger = menu.parentElement.querySelector(".custom-select-trigger");
+      const rect = trigger.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const viewportTop = viewport?.offsetTop ?? 0;
+      const viewportHeight = viewport?.height ?? window.innerHeight;
+      const top = Math.max(viewportTop, $(".topbar").getBoundingClientRect().bottom);
+      const bottom = Math.min(viewportTop + viewportHeight, $("#mobileDock").getBoundingClientRect().top);
+      if (rect.bottom <= top || rect.top >= bottom) {
+        closeAllCustomSelects();
+        return;
+      }
+
+      const spacing = 13;
+      const above = Math.max(0, rect.top - top - spacing);
+      const below = Math.max(0, bottom - rect.bottom - spacing);
+      const desiredHeight = Math.min(menu.scrollHeight, 260, viewportHeight * 0.42);
+      const openAbove = below < desiredHeight && above > below;
+      menu.classList.toggle("opens-above", openAbove);
+      menu.style.setProperty("--discipline-menu-space", `${openAbove ? above : below}px`);
+    }
+
     function closeAllCustomSelects() {
       $$(".custom-select-menu").forEach(m => m.classList.remove("open"));
       $$(".custom-select-trigger").forEach(t => t.classList.remove("active"));
+      $("#subjectTrigger").setAttribute("aria-expanded", "false");
+      $("#topicFilterSubjectTrigger").setAttribute("aria-expanded", "false");
       resetTopicTeamMenuPosition();
       const calendar = $("#calendarPopup");
       const calendarWasOpen = calendar.classList.contains("open");
@@ -14613,6 +14650,8 @@
         renderSubjectOptions();
         subjectMenu.classList.add("open");
         subjectTrigger.classList.add("active");
+        subjectTrigger.setAttribute("aria-expanded", "true");
+        positionOpenDisciplineMenu();
       }
     });
 
@@ -16110,6 +16149,7 @@
       );
 
       syncShareButtonAlignment();
+      positionOpenDisciplineMenu();
     }
 
     function keepFocusedFieldVisible(target = document.activeElement) {
@@ -16348,6 +16388,7 @@
     updateVisualViewportVars();
     window.addEventListener("resize", updateVisualViewportVars);
     window.addEventListener("resize", syncFabActionMenu);
+    window.addEventListener("scroll", positionOpenDisciplineMenu, { passive: true });
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", () => {
@@ -17084,7 +17125,10 @@
       if (!isOpen) {
         renderTopicFilterSubjectMenu();
         menu.classList.add("open");
-        $("#topicFilterSubjectTrigger").classList.add("active");
+        const trigger = $("#topicFilterSubjectTrigger");
+        trigger.classList.add("active");
+        trigger.setAttribute("aria-expanded", "true");
+        positionOpenDisciplineMenu();
       }
     });
 
