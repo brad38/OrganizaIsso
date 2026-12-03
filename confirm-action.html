@@ -5,25 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#202020">
   <title>Confirmar ação · Organiza Isso</title>
-  <style>
-    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color-scheme:dark}
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:dark}
     *{box-sizing:border-box}
-    body{min-height:100vh;margin:0;background:#1a1a1a;color:#f1eee9;display:grid;place-items:center;padding:20px}
-    main{background:#262626;border:1px solid #414141;border-radius:13px;max-width:500px;width:100%;padding:24px}
-    .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b2b0ad}
-    h1{font-size:22px;line-height:1.25;margin:10px 0 15px}
-    p,dd{font-size:14px;line-height:1.55;color:#d3d1cd}
+    html,body{scrollbar-width:none;-ms-overflow-style:none}
+    html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
+    body{min-height:100vh;margin:0;background:#0B0C0E;color:#F3F4F6;display:grid;place-items:center;padding:20px;-webkit-font-smoothing:antialiased}
+    main{background:#131519;border:1px solid rgba(255,255,255,0.06);border-radius:16px;max-width:500px;width:100%;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,0.4)}
+    .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6B7280}
+    h1{font-size:22px;line-height:1.25;font-weight:650;letter-spacing:-0.02em;margin:10px 0 15px;color:#F3F4F6}
+    p,dd{font-size:14px;line-height:1.55;color:#9CA3AF}
     dl{display:grid;gap:7px;margin:18px 0}
-    dt{font-size:12px;color:#aaa;margin-bottom:2px}
-    dd{margin:0;word-break:break-word}
-    .item{padding:9px 0;border-bottom:1px solid #3b3b3b}
+    dt{font-size:12px;color:#6B7280;margin-bottom:2px}
+    dd{margin:0;word-break:break-word;color:#F3F4F6}
+    .item{padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
     .buttons{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}
-    button,a{background:#383838;color:#eee;border:1px solid #595959;border-radius:7px;padding:11px 14px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
-    button.primary{color:#202020;background:#eee9e1;border-color:#eee9e1;font-weight:650}
+    button,a{background:#1E2229;color:#F3F4F6;border:none;border-radius:12px;padding:11px 16px;font:inherit;font-size:14px;font-weight:500;text-decoration:none;cursor:pointer;transition:background-color .15s ease}
+    button:hover,a:hover{background:#262B34}
+    button.primary{color:#0B0C0E;background:#F3F4F6;font-weight:650}
+    button.primary:hover{background:#FFFFFF}
     button:disabled{opacity:.5;cursor:wait}
-    .error{color:#f7adad}
-    .success{color:#c7e9cf}
-  </style>
+    .error{color:#FB7185}
+    .success{color:#34D399}
+</style>
 </head>
 <body>
 <main>

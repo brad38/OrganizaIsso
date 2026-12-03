@@ -1,16 +1,16 @@
 :root {
-  --bg:#212121;
-  --panel:#171717;
-  --card:#2A2A2A;
-  --hover:#303030;
-  --input:#2F2F2F;
-  --border:#3A3A3A;
-  --divider:#343434;
-  --text:#ECECEC;
-  --muted:#B4B4B4;
-  --discreet:#8E8E8E;
-  --primary:#F3F3F3;
-  --primary-text:#111111;
+  --bg:#0B0C0E;
+  --panel:#131519;
+  --card:#131519;
+  --hover:#181B20;
+  --input:#1E2229;
+  --border:rgba(255,255,255,0.06);
+  --divider:rgba(255,255,255,0.06);
+  --text:#F3F4F6;
+  --muted:#9CA3AF;
+  --discreet:#6B7280;
+  --primary:#F3F4F6;
+  --primary-text:#0B0C0E;
   --font-display:'Lora',Georgia,serif;
   --font-sans:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --font-mono:'JetBrains Mono',monospace;
@@ -80,3 +80,7 @@ input:focus{border-color:#5A5A5A;background:#333}
   .notice{padding:11px 12px;font-size:.79rem}
   .footer-links{flex-direction:column;gap:10px}
 }
+
+html,body{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
+.card,.brand-icon,.back{border-radius:16px}
