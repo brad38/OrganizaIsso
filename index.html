@@ -5305,7 +5305,8 @@
     .activity-detail-footer {position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 34px max(22px,env(safe-area-inset-bottom));margin-top:18px;border-top:1px solid var(--border);background:#252525}
     .activity-detail-actions {display:flex;flex-wrap:wrap;gap:7px}
     .activity-detail-action {display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#303030;color:var(--parchment);font-size:.78rem;cursor:pointer;text-decoration:none}
-    .activity-detail-action:hover {border-color:#646464;background:#383838}
+    .activity-detail-action:hover:not(:disabled) {border-color:#646464;background:#383838}
+    .activity-detail-action:disabled {background:#292929;color:var(--text-discreet);cursor:not-allowed}
     .activity-detail-action.danger {color:#e8a3a6}
     .activity-detail-action:focus-visible,.activity-detail-close:focus-visible {outline:2px solid var(--parchment);outline-offset:3px}
     .activity-detail-share-status {flex:0 0 100%;color:var(--muted);font-size:.78rem}
@@ -13539,7 +13540,10 @@
             ${pdfUrl ? `
               <a class="activity-detail-action" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer"
                  aria-label="Abrir PDF em nova aba">${detailIcons.pdf}Abrir PDF</a>
-            ` : ""}
+            ` : `
+              <button type="button" class="activity-detail-action" disabled title="Nenhum PDF associado"
+                      aria-label="Abrir PDF (sem arquivo associado)">${detailIcons.pdf}Abrir PDF</button>
+            `}
             ${currentUser && isStaff() ? `
               <button type="button" class="activity-detail-action" data-detail-action="edit">${detailIcons.edit}Editar</button>
               <button type="button" class="activity-detail-action danger" data-detail-action="delete">${detailIcons.delete}Excluir</button>
