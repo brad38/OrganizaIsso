@@ -5304,7 +5304,7 @@
     .activity-detail-metadata .tag {min-height:32px;padding:6px 10px}
     .activity-detail-footer {position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 34px max(22px,env(safe-area-inset-bottom));margin-top:18px;border-top:1px solid var(--border);background:#252525}
     .activity-detail-actions {display:flex;flex-wrap:wrap;gap:7px}
-    .activity-detail-action {display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#303030;color:var(--parchment);font-size:.78rem;cursor:pointer}
+    .activity-detail-action {display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#303030;color:var(--parchment);font-size:.78rem;cursor:pointer;text-decoration:none}
     .activity-detail-action:hover {border-color:#646464;background:#383838}
     .activity-detail-action.danger {color:#e8a3a6}
     .activity-detail-action:focus-visible,.activity-detail-close:focus-visible {outline:2px solid var(--parchment);outline-offset:3px}
@@ -6866,6 +6866,11 @@
           <div class="field full">
             <label for="actDesc">Instruções / Notas</label>
             <textarea id="actDesc" placeholder="Observações de entrega, parceiros de grupo, bibliografia recomendada"></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="actPdfUrl">Link do PDF (opcional)</label>
+            <input type="url" id="actPdfUrl" placeholder="https://" />
           </div>
         </div>
 
@@ -12766,6 +12771,7 @@
       setActivityDropdownValue("#modalityMenu", "#actModality", "#modalityLabel", activity.modality || "Individual");
       $("#actPoints").value = activity.points === null || activity.points === undefined ? "" : activity.points;
       $("#actDesc").value = activity.description || "";
+      $("#actPdfUrl").value = activity.pdf_url || "";
       renderActivityLinkedTopicsDraft();
       syncActivityArticleLinkControl();
 
@@ -12796,11 +12802,24 @@
     let detailClosing = false;
     const detailMobile = () => matchMedia("(max-width: 600px)").matches;
     const detailReduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function getActivityPdfUrl(value) {
+      if (!value) return null;
+
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+      } catch {
+        return null;
+      }
+    }
+
     const detailIcons = {
       close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
       calendar: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>',
       share: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
       work: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v5M9.5 14.5h5"/></svg>',
+      pdf: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6m-6 4h6"/></svg>',
       edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-1L19.5 7.5a2.1 2.1 0 0 0-3-3L5 16z"/></svg>',
       delete: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
     };
@@ -12824,13 +12843,7 @@
       const modality = a.modality || "Individual";
       const check = done
         ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>' : "";
-      const extraActions = currentUser ? `
-        <button type="button" class="activity-detail-action" data-detail-action="work">${detailIcons.work}Meus trabalhos</button>
-        ${isStaff() ? `
-          <button type="button" class="activity-detail-action" data-detail-action="edit">${detailIcons.edit}Editar</button>
-          <button type="button" class="activity-detail-action danger" data-detail-action="delete">${detailIcons.delete}Excluir</button>
-        ` : ""}
-      ` : "";
+      const pdfUrl = getActivityPdfUrl(a.pdf_url);
       activityDetailsBody.innerHTML = `
         <div class="activity-detail-body">
           <div class="activity-detail-header">
@@ -12860,7 +12873,17 @@
             <button type="button" class="activity-detail-action" data-detail-action="share"
                     aria-label="Compartilhar atividade; pressione e segure para escolher as informações"
                     title="Clique para compartilhar; pressione e segure para escolher os campos">${detailIcons.share}Compartilhar</button>
-            ${extraActions}
+            ${currentUser ? `
+              <button type="button" class="activity-detail-action" data-detail-action="work">${detailIcons.work}Meus trabalhos</button>
+            ` : ""}
+            ${pdfUrl ? `
+              <a class="activity-detail-action" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer"
+                 aria-label="Abrir PDF em nova aba">${detailIcons.pdf}Abrir PDF</a>
+            ` : ""}
+            ${currentUser && isStaff() ? `
+              <button type="button" class="activity-detail-action" data-detail-action="edit">${detailIcons.edit}Editar</button>
+              <button type="button" class="activity-detail-action danger" data-detail-action="delete">${detailIcons.delete}Excluir</button>
+            ` : ""}
           </div>
           <span class="activity-detail-share-status" id="activityDetailsShareStatus" role="status" aria-live="polite"></span>
         </div>
@@ -15727,6 +15750,17 @@
 
       const rawDue = sortedDates[0];
       const additionalDueDates = sortedDates.slice(1);
+      const pdfInput = $("#actPdfUrl");
+      const rawPdfUrl = pdfInput.value.trim();
+      const pdfUrl = getActivityPdfUrl(rawPdfUrl);
+      if (rawPdfUrl && !pdfUrl) {
+        alert("Informe um link do PDF que comece com https:// ou http://.");
+        pdfInput.focus();
+        return;
+      }
+
+      const originalPdfUrl = activities.find(activity => activity.id === editingActivityId)?.pdf_url || null;
+      const pdfChanged = pdfUrl !== originalPdfUrl;
 
       const payload = {
         title: $("#actTitle").value.trim(),
@@ -15739,21 +15773,22 @@
         description: $("#actDesc").value.trim()
       };
 
-      const { data: savedActivityId, error: saveError } = await supabaseClient.rpc(
-        "save_activity_with_topic_links",
-        {
-          p_activity_id: isEditing ? editingActivityId : null,
-          p_title: payload.title,
-          p_subject: payload.subject,
-          p_type: payload.type,
-          p_modality: payload.modality,
-          p_due_at: payload.due_at,
-          p_additional_due_dates: payload.additional_due_dates,
-          p_points: payload.points,
-          p_description: payload.description,
-          p_topic_ids: [...activityLinkedTopicIdsDraft]
-        }
-      );
+      const saveArgs = {
+        p_activity_id: isEditing ? editingActivityId : null,
+        p_title: payload.title,
+        p_subject: payload.subject,
+        p_type: payload.type,
+        p_modality: payload.modality,
+        p_due_at: payload.due_at,
+        p_additional_due_dates: payload.additional_due_dates,
+        p_points: payload.points,
+        p_description: payload.description,
+        p_topic_ids: [...activityLinkedTopicIdsDraft]
+      };
+
+      const { data: savedActivityId, error: saveError } = pdfChanged
+        ? await supabaseClient.rpc("save_activity_with_pdf", { ...saveArgs, p_pdf_url: pdfUrl })
+        : await supabaseClient.rpc("save_activity_with_topic_links", saveArgs);
 
       if (saveError) {
         console.error(saveError);
@@ -15771,6 +15806,8 @@
           alert("Esta atividade possui uma vinculação de equipe existente e precisa continuar em dupla ou grupo.");
         } else if (message.includes("unlink Artigos & Equipes before changing the activity subject")) {
           alert("Desvincule a atividade na tela Artigos & Equipes antes de trocar a disciplina.");
+        } else if (pdfChanged && (saveError.code === "PGRST202" || saveError.code === "42883")) {
+          alert("O cadastro de links de PDF ainda não está disponível neste ambiente.");
         } else {
           alert(
             isEditing
