@@ -3049,8 +3049,38 @@
       cursor: not-allowed;
     }
     @media (max-width: 820px) {
-      .topic-card-actions.has-pdf { flex-wrap: wrap; }
-      .topic-card-actions.has-pdf .topic-pdf-action { margin-left: 0; }
+      .app .topic-card-actions.has-pdf {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(48px, 25%);
+        align-items: stretch;
+        gap: 8px;
+      }
+      .app .topic-card-actions.has-pdf > :first-child {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        padding: 6px 8px;
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .app .topic-card-actions.has-pdf .topic-pdf-action {
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        margin: 0;
+        padding: 0;
+        border-radius: 12px;
+        background: #F3F4F6;
+        color: #0B0C0E;
+        border-color: transparent;
+      }
+      .app .topic-card-actions.has-pdf .topic-pdf-action:disabled {
+        background: var(--input-bg);
+        color: var(--muted);
+      }
+      .topic-pdf-action .topic-pdf-label { display: none; }
+      .topic-pdf-action svg { width: 21px; height: 21px; flex: none; }
     }
 
     .topic-empty {
@@ -13561,9 +13591,10 @@
               ? `<a class="content-action" href="${escapeHtml(visibleNotes)}" target="_blank" rel="noopener noreferrer">Abrir material</a>`
               : `<p class="topic-notes">${escapeHtml(visibleNotes)}</p>`)
           : "";
+        const topicPdfIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM9 13h6m-6 4h6"/></svg>';
         const pdfActionHtml = isArticle ? (pdfUrl
-          ? `<a class="content-action topic-pdf-action" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM9 13h6m-6 4h6"/></svg>Abrir PDF</a>`
-          : `<button type="button" class="content-action topic-pdf-action" disabled title="Nenhum PDF associado">Abrir PDF</button>`)
+          ? `<a class="content-action topic-pdf-action" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir PDF" title="Abrir PDF">${topicPdfIcon}<span class="topic-pdf-label">Abrir PDF</span></a>`
+          : `<button type="button" class="content-action topic-pdf-action" disabled aria-label="Abrir PDF (sem arquivo associado)" title="Nenhum PDF associado">${topicPdfIcon}<span class="topic-pdf-label">Abrir PDF</span></button>`)
           : "";
 
         let actionHtml = "";
