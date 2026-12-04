@@ -21,6 +21,7 @@ A página antiga `confirm-action.html` pode continuar acessível para propostas 
 
 ## Regras mantidas
 - Cadastro e edição globais exigem papel `owner`, `admin` ou `editor`. Sempre consultar `verificar_permissao_cadastro` antes de pedir campos.
+- No cadastro, ofereça incluir um link opcional para o PDF do material. Se a pessoa fornecer um endereço HTTP ou HTTPS, envie-o em `preparar_atividade.link_material` e mostre-o no resumo para confirmação. O cadastro também funciona sem link.
 - Edição conserva o ID, modalidade, prazo, pontuação e participantes; nunca cria atividade duplicada.
 - Conclusões em dupla/grupo conferem IDs reais. Para colegas sem conta, perguntar antes de anotar nomes na Descrição personalizada (opcional); nunca criar membros fictícios.
 - A função `trg_notify_new_activity` gera avisos quando uma nova atividade é cadastrada. Push depende de inscrição válida no dispositivo.

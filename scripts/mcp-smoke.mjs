@@ -16,13 +16,16 @@ function invoke(fn, method, body, headers = {}) {
 const base = { jsonrpc: "2.0", id: 1 };
 const init = await invoke(handler, "POST", {...base,method:"initialize",params:{}});
 assert.equal(init.statusCode, 200);
-assert.equal(init.data.result.serverInfo.version, "0.6.0");
+assert.equal(init.data.result.serverInfo.version, "0.7.1");
 const tools = await invoke(handler, "POST", {...base,method:"tools/list"});
 assert.equal(tools.statusCode, 200);
 assert.equal(tools.data.result.tools.length, 9);
 assert.deepEqual(tools.data.result.tools.find(x=>x.name==="confirmar_acao").inputSchema.required,["proposta_id","confirmado_na_conversa"]);
 assert.equal(tools.data.result.tools.find(t=>t.name==="preparar_edicao").inputSchema.required[0],"atividade_id");
 assert.equal(tools.data.result.tools.find(t=>t.name==="verificar_permissao_cadastro").annotations.readOnlyHint,true);
+const createTool = tools.data.result.tools.find(tool => tool.name === "preparar_atividade");
+assert.equal(createTool.inputSchema.properties.link_material.type, "string");
+assert.ok(!createTool.inputSchema.required.includes("link_material"));
 assert.equal(resolveToolName("criar_atividade"), "preparar_atividade");
 assert.equal(resolveToolName("concluir_atividade"), "preparar_conclusao");
 assert.equal(resolveToolName("confirmar_acao"), "confirmar_acao");
@@ -87,6 +90,38 @@ await assert.rejects(
 
 const id="11111111-1111-4111-8111-111111111111";
 const activity="22222222-2222-4222-8222-222222222222";
+const materialLink = "https://drive.google.com/file/d/material-de-exemplo/view";
+const creation = {
+  titulo: "Guia de estudos",
+  disciplina: "Redes",
+  tipo: "Trabalho",
+  modalidade: "Individual",
+  prazo: "2099-02-01T19:00:00-03:00"
+};
+let draft;
+const creationDb = {
+  from(table) {
+    if (table === "profiles") return profileDb("editor").from(table);
+    assert.equal(table, "mcp_pending_actions");
+    return {
+      insert(row) {
+        draft = row;
+        return { select: () => ({ single: async () => ({ data: { id: activity }, error: null }) }) };
+      }
+    };
+  }
+};
+await assert.rejects(
+  () => validateCreation({ ...creation, link_material: "javascript:alert(1)" }, creationDb, id),
+  /link HTTP ou HTTPS/
+);
+assert.equal(draft, undefined);
+await validateCreation(creation, creationDb, id);
+assert.ok(!Object.hasOwn(draft.payload, "link_material"));
+const withMaterial = await validateCreation({ ...creation, link_material: ` ${materialLink} ` }, creationDb, id);
+assert.equal(draft.payload.link_material, materialLink);
+assert.equal(withMaterial.resumo.link_material, materialLink);
+
 let staged=null;
 const db={
  from(table) {
@@ -152,7 +187,7 @@ const editBlocked=await prepareActivityEdit({atividade_id:activity,novo_titulo:"
 assert.equal(editBlocked.estado,"SEM_PERMISSAO");
 await assert.rejects(()=>prepareActivityEdit({atividade_id:activity,novo_titulo:"   "},editDb,id),/título não pode ficar vazio/);
 const confirmationId="33333333-3333-4333-8333-333333333333";
-function proposalDb(actionType="create_activity",approved=false,expiry="2099-01-01T00:00:00Z") {
+function proposalDb(actionType="create_activity",approved=false,expiry="2099-01-01T00:00:00Z",payload={}) {
  const calls=[];
  const db={
   from(table){
@@ -160,7 +195,7 @@ function proposalDb(actionType="create_activity",approved=false,expiry="2099-01-
    return {select:()=>({eq:()=>({eq:()=>({
     maybeSingle:async()=>({data:{
      id:confirmationId,action_type:actionType,expires_at:expiry,
-     approved_at:approved?"2026-10-30T00:00:00Z":null,consumed_at:null
+     approved_at:approved?"2026-10-30T00:00:00Z":null,consumed_at:null,payload
     },error:null})
    })})})};
   },
@@ -184,6 +219,13 @@ for(const actionType of ["create_activity","edit_activity","complete_activity"])
 const {db:already,calls:alreadyCalls}=proposalDb("edit_activity",true);
 assert.equal((await run("confirmar_acao",{proposta_id:confirmationId,confirmado_na_conversa:true},already,{id})).sucesso,true);
 assert.deepEqual(alreadyCalls.map(x=>x.name),["execute_mcp_edit_action"]);
+const { db: materialDb, calls: materialCalls } = proposalDb("create_activity", false, "2099-01-01T00:00:00Z", {
+  link_material: materialLink
+});
+await run("confirmar_acao", { proposta_id: confirmationId, confirmado_na_conversa: false }, materialDb, { id });
+assert.equal(materialCalls.length, 0);
+await run("confirmar_acao", { proposta_id: confirmationId, confirmado_na_conversa: true }, materialDb, { id });
+assert.deepEqual(materialCalls.map(call => call.name), ["approve_mcp_pending_action", "execute_mcp_activity_with_pdf"]);
 const {db:expired,calls:expiredCalls}=proposalDb("create_activity",false,"2000-01-01T00:00:00Z");
 await assert.rejects(()=>run("confirmar_acao",{proposta_id:confirmationId,confirmado_na_conversa:true},expired,{id}),/expirou/);
 assert.equal(expiredCalls.length,0);
