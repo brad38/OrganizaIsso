@@ -56,11 +56,11 @@
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      -webkit-tap-highlight-color: transparent; 
     }
 
     /* Barras de rolagem: tema escuro consistente em Chromium, Safari e Firefox. */
@@ -5305,7 +5305,7 @@
     .activity-detail-footer {position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 34px max(22px,env(safe-area-inset-bottom));margin-top:18px;border-top:1px solid var(--border);background:#131519}
     .activity-detail-actions {display:flex;flex-wrap:wrap;gap:7px}
     .activity-detail-action {display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#1E2229;color:var(--parchment);font-size:.78rem;cursor:pointer;text-decoration:none}
-    .activity-detail-action:hover:not(:disabled) {border-color:#3F4859;background:#262B34}
+    .activity-detail-action:hover {border-color:#3F4859;background:#262B34}
     .activity-detail-action.danger {color:#FB7185}
     .activity-detail-action:focus-visible,.activity-detail-close:focus-visible {outline:2px solid var(--parchment);outline-offset:3px}
     .activity-detail-share-status {flex:0 0 100%;color:var(--muted);font-size:.78rem}
@@ -7689,14 +7689,6 @@
   .app .toolbar .custom-select-trigger span, .app .topics-toolbar .custom-select-trigger span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
   .app .custom-select-menu {background:#131519;border-color:var(--oi-line);}
   .app .toolbar .custom-select-menu,.app .topics-toolbar .custom-select-menu {left:auto;right:0;min-width:min(280px,calc(100vw - 40px));}
-  :is(#subjectMenu, #topicFilterSubjectMenu) {
-    max-height: min(260px, 42dvh, var(--discipline-menu-space, 260px));
-    overscroll-behavior-y: contain;
-  }
-  :is(#subjectMenu, #topicFilterSubjectMenu).opens-above {
-    top: auto;
-    bottom: calc(100% + 5px);
-  }
   .app .custom-select-option {min-height:44px;}
   .app .tabs-wrapper,.app .topics-filter-tabs {margin:0; padding:0; width:100%; border:0; overflow:visible;}
   .app .tabs,.app .topics-filter-tabs {display:flex; width:100%; min-width:0; padding:3px; gap:2px; background:#131519; border:1px solid var(--oi-line); border-radius:13px;}
@@ -7735,7 +7727,7 @@
   .app .crumb-btn {min-height:32px;color:var(--oi-dim);}
   .app .crumb-btn.current {color:var(--oi-accent);}
   .app .contents-grid {display:flex;flex-direction:column;gap:0;border-top:1px solid var(--oi-line);}
-  .app .content-card,.app .content-card.folder-card {display:flex; flex-direction:row; align-items:center; width:100%; min-height:76px; height:auto;max-height:none; padding:12px 0;gap:8px;border:0;border-bottom:1px solid var(--oi-line);background:none;border-radius:0;overflow:visible;}
+  .app .content-card,.app .content-card.folder-card {display:flex; flex-direction:row; align-items:center; width:100%; min-height:76px !important; height:auto !important;max-height:none !important; padding:12px 0;gap:8px;border:0;border-bottom:1px solid var(--oi-line);background:none;border-radius:0;overflow:visible;}
   .app .content-card:hover {transform:none;background:none;}
   .app .content-card-top {flex:1;min-width:0;align-items:center;gap:11px;}
   .app .content-icon {width:44px;height:44px;flex:0 0 44px;border:0;background:#1E2229;color:var(--oi-accent);border-radius:13px;}
@@ -7748,7 +7740,7 @@
   .app .folder-card > .content-action {border:0;background:none;color:var(--oi-accent);font-size:0;padding:0 6px;min-width:34px;}
   .app .folder-card > .content-action svg {width:20px;height:20px;}
   .app .topic-grid,.app .my-works-list {display:flex; flex-direction:column; gap:12px;}
-  .app .topic-card,.app .my-work-card {height:auto;min-height:0;max-height:none; overflow:visible; background:var(--oi-paper);border:1px solid var(--oi-line);border-radius:18px 18px 18px 5px;padding:16px;gap:13px;}
+  .app .topic-card,.app .my-work-card {height:auto !important;min-height:0 !important;max-height:none !important; overflow:visible; background:var(--oi-paper);border:1px solid var(--oi-line);border-radius:18px 18px 18px 5px;padding:16px;gap:13px;}
   .app .topic-card {display:flex;flex-direction:column;}
   .app .topic-card-main,.app .topic-notes,.app .topic-teams-box,.app .my-work-description,.app .my-work-original {overflow:visible; height:auto; max-height:none;min-height:0;}
   .app .topic-card-main {gap:8px;}
@@ -7814,6 +7806,8 @@
   .app .topbar #invitesBtn,.app .topbar #authBtn{position:relative;inset:auto;transform:none;}
   .app .topbar #invitesBadge{top:-3px;right:-3px;}
   .app .folder-card>.content-action{flex:0 0 34px;margin-left:auto;}
+  .app .toolbar .custom-select-trigger .oi-all-disciplines,.app .topics-toolbar .custom-select-trigger .oi-all-disciplines{font-size:0;}
+  .oi-all-disciplines::after{content:"Disciplinas";font-size:12px;}
   .oi-date .oi-extra-dates{margin-top:5px;font:650 9px/1.2 var(--font-sans);color:#9CA3AF;}
   .oi-date.oi-date-text strong{font-size:12px;}
   .oi-detail-link{flex:0 0 auto;}
@@ -8182,6 +8176,16 @@
     height: 0 !important;
   }
 
+  /* Abrir Compartilhar Atividades expandido mantendo aparencia de bottom sheet */
+  #shareModal .share-redesign-modal,
+  #shareModal.share-expanded .share-redesign-modal {
+    height: calc(var(--visual-viewport-height, 100dvh) - max(12px, env(safe-area-inset-top))) !important;
+    min-height: calc(var(--visual-viewport-height, 100dvh) - max(12px, env(safe-area-inset-top))) !important;
+    max-height: calc(var(--visual-viewport-height, 100dvh) - max(12px, env(safe-area-inset-top))) !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding-top: 0 !important;
+  }
 
   #shareModal .share-redesign-body {
     gap: 14px;
@@ -8459,153 +8463,7 @@
     background: #131519;
   }
 }
-
-
-    /* Alturas estáveis para cards e painéis do redesign. */
-    :is(.app .activity-card, .app .topic-card, .app .content-card, .app .my-work-card) {
-      height: var(--card-height);
-      min-height: var(--card-height);
-      max-height: var(--card-height);
-      overflow: hidden;
-    }
-    .app .activity-card { --card-height: 330px; }
-    .app .topic-card { --card-height: 360px; }
-    .app .content-card { --card-height: 168px; }
-    .app .content-card.folder-card { --card-height: 108px; }
-    .app .my-work-card { --card-height: 244px; }
-    .app .activity-card > .card-main,
-    .app .topic-card-main,
-    .app .my-work-card > :first-child {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow: auto;
-      overscroll-behavior: contain;
-    }
-    .app .topic-teams-box {
-      flex: 0 1 42%;
-      min-height: 0;
-      overflow-y: auto;
-    }
-    .app .my-work-card-bottom { flex: 0 0 auto; }
-    .activity-details-dialog .activity-detail-action:disabled {
-      background: var(--input-bg);
-      color: var(--text-discreet);
-      cursor: not-allowed;
-    }
-
-    #pushPermissionModal .modal {
-      background: var(--panel);
-      border-color: var(--border-accent);
-      max-height: calc(var(--visual-viewport-height, 100dvh) - 16px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-    #pushPermissionModal .modal-head {
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .push-permission-heading {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      min-width: 0;
-    }
-    .push-permission-icon {
-      display: grid;
-      place-items: center;
-      flex: 0 0 40px;
-      height: 40px;
-      border: 1px solid var(--border-accent);
-      border-radius: 12px;
-      background: var(--panel-raised);
-      color: var(--text-primary);
-    }
-    .push-permission-summary,
-    .push-permission-explanation {
-      color: var(--text-secondary);
-      font-size: .85rem;
-      line-height: 1.5;
-    }
-    .push-permission-summary { margin-top: 4px; }
-    #pushPermissionModal .icon-close {
-      flex: 0 0 auto;
-      color: var(--text-secondary);
-    }
-    #pushPermissionModal .icon-close:hover { color: var(--text-primary); }
-    #pushPermissionModal .modal-foot {
-      flex-wrap: wrap;
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 16px;
-      margin-top: 16px;
-    }
-    #pushPermissionModal .modal-foot .btn { min-height: 44px; }
-    #pushPermissionModal .btn-secondary {
-      background: var(--panel-raised);
-      border: 1px solid var(--border-accent);
-      color: var(--text-primary);
-    }
-    #pushPermissionModal .btn-secondary:hover { background: var(--card-hover); }
-    #pushPermissionModal button:focus-visible {
-      outline: 2px solid var(--text-primary);
-      outline-offset: 2px;
-    }
-
-    @media (max-width: 820px) {
-      .app .activity-card .activity-card-dates {
-        flex-wrap: nowrap;
-        overflow: auto hidden;
-      }
-      .app .content-card,
-      .app .content-card.folder-card { --card-height: 92px; }
-      .oi-dock .oi-add {
-        border: none;
-        cursor: pointer;
-      }
-      #oiQuickSheet .modal {
-        height: min(420px, calc(var(--visual-viewport-height, 100dvh) - 12px));
-        max-height: calc(var(--visual-viewport-height, 100dvh) - 12px);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      #oiQuickSheet .modal-head { flex: 0 0 auto; }
-      .oi-quick-actions { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-      .modal-backdrop[data-sheet-expandable] .modal {
-        height: min(570px, calc(var(--visual-viewport-height, 100dvh) - 12px));
-        max-height: calc(var(--visual-viewport-height, 100dvh) - 12px);
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-      }
-      .modal-backdrop[data-sheet-expandable] .modal > .modal-head,
-      .modal-backdrop[data-sheet-expandable] .modal > form > .modal-foot {
-        flex: 0 0 auto;
-      }
-      .modal-backdrop[data-sheet-expandable] .modal > form {
-        display: flex;
-        flex: 1 1 auto;
-        flex-direction: column;
-        min-height: 0;
-      }
-      .modal-backdrop[data-sheet-expandable] .modal > form > .field-grid {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow: auto;
-        align-content: start;
-      }
-    }
-    @media (max-width: 640px) {
-      .app .activity-card { --card-height: 340px; }
-      .app .topic-card { --card-height: 390px; }
-    }
-    @media (max-width: 380px) {
-      .app .activity-card { --card-height: 330px; }
-      .app .content-card,
-      .app .content-card.folder-card { --card-height: 108px; }
-      #pushPermissionModal .modal-foot .btn { flex: 1 1 auto; }
-    }
-  </style>
+</style>
 </head>
 <body>
   <div class="app">
@@ -8778,19 +8636,6 @@
     </div>
 
     <div class="section-view" id="activitiesView">
-      <div class="oi-pagehead oi-mobile-only">
-        <div><h2>Minha agenda</h2><p id="mobileAgendaDate"></p></div>
-        <button type="button" class="oi-icon-button" id="mobileShareAgenda" aria-label="Compartilhar agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg></button>
-      </div>
-      <section class="oi-summary oi-mobile-only" aria-label="Panorama de entregas">
-        <div class="oi-summary-top"><span>Panorama de entregas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 4-4"/></svg></div>
-        <div class="oi-summary-main"><strong id="mobileKpiPending">0</strong><span>atividades pendentes</span></div>
-        <div class="oi-summary-alert" id="mobileKpiSoon"></div>
-        <div class="oi-summary-stats">
-          <div><strong data-oi-kpi="kpiDone" id="mobileKpiDone">0</strong><span>concluídas</span></div>
-          <div><strong id="mobileKpiScore">0</strong><span>pontos em jogo</span></div>
-        </div>
-      </section>
     <!-- Indicadores KPI -->
     <section class="kpi-grid">
       <div class="kpi-card">
@@ -8868,8 +8713,6 @@
       </div>
     </section>
 
-    <div class="oi-listhead oi-mobile-only"><h3>Atividades</h3><span id="mobileActivityCount"></span></div>
-
     <!-- Barra de Ferramentas -->
     <div class="toolbar">
       <div class="search-box">
@@ -8882,8 +8725,7 @@
 
       <!-- Submenu Filtro de Disciplinas -->
       <div class="custom-select-container toolbar-select" id="subjectDropdown">
-        <button type="button" class="custom-select-trigger" id="subjectTrigger"
-                aria-controls="subjectMenu" aria-expanded="false">
+        <button type="button" class="custom-select-trigger" id="subjectTrigger">
           <span id="selectedSubjectLabel">Todas as disciplinas</span>
           <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="6 9 12 15 18 9"/>
@@ -8975,8 +8817,7 @@
         </div>
 
         <div class="custom-select-container toolbar-select" id="topicFilterSubjectDropdown">
-          <button type="button" class="custom-select-trigger" id="topicFilterSubjectTrigger"
-                  aria-controls="topicFilterSubjectMenu" aria-expanded="false">
+          <button type="button" class="custom-select-trigger" id="topicFilterSubjectTrigger">
             <span id="topicFilterSubjectLabel">Todas as disciplinas</span>
             <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="6 9 12 15 18 9"/>
@@ -9045,13 +8886,6 @@
         </div>
       </section>
     </section>
-    <nav class="oi-dock oi-mobile-only" id="mobileDock" aria-label="Navegação no celular">
-      <button type="button" data-dock-section="activities" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 4-4"/></svg><span>Agenda</span></button>
-      <button type="button" data-dock-section="contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/><path d="M3 11h18"/></svg><span>Materiais</span></button>
-      <button type="button" class="oi-add" id="mobileQuickOpen" aria-label="Abrir ações rápidas" aria-haspopup="dialog" aria-controls="oiQuickSheet" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button type="button" data-dock-section="topics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v1"/></svg><span>Equipes</span></button>
-      <button type="button" data-dock-section="myworks" id="mobileMyWorks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7m-7 4h5"/></svg><span>Conta</span></button>
-    </nav>
   </div>
 
   <div class="modal-backdrop modal-backdrop-mid my-work-editor-modal" id="myWorkEditorModal">
@@ -9182,23 +9016,6 @@
     </div>
   </div>
 
-  <div class="modal-backdrop oi-quick-sheet oi-mobile-only" id="oiQuickSheet" hidden>
-    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="oiQuickTitle">
-      <div class="modal-head">
-        <h3 id="oiQuickTitle">Ações rápidas</h3>
-        <button type="button" class="icon-close" id="mobileQuickClose" aria-label="Fechar ações rápidas">×</button>
-      </div>
-      <div class="oi-quick-actions">
-        <button type="button" data-mobile-quick="create" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nova atividade</span></button>
-        <button type="button" data-mobile-quick="work" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Escolher atividade</span></button>
-        <button type="button" data-mobile-quick="team" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v1"/></svg><span>Novo grupo</span></button>
-        <button type="button" data-mobile-quick="share" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7"/></svg><span>Compartilhar agenda</span></button>
-        <button type="button" data-mobile-quick="groups" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v1"/></svg><span>Meus grupos</span></button>
-        <button type="button" data-mobile-quick="login" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Entrar na conta</span></button>
-      </div>
-    </div>
-  </div>
-
   <!-- Detalhes completos de uma atividade (modal expandido / bottom sheet). -->
   <dialog id="activityDetailsDialog" class="activity-details-dialog" aria-labelledby="activityDetailsTitle">
     <div id="activityDetailsHandle" class="activity-detail-handle" aria-hidden="true"></div>
@@ -9264,7 +9081,7 @@
   </dialog>
 
   <!-- Modal Adicionar Atividade -->
-  <div class="modal-backdrop" id="addModal" data-sheet-expandable>
+  <div class="modal-backdrop" id="addModal">
     <div class="modal">
       <div class="modal-head">
         <h3 id="activityModalTitle">Registrar Atividade</h3>
@@ -9507,7 +9324,7 @@
   </div>
 
   <!-- Modal: cadastrar artigo ou tema -->
-  <div class="modal-backdrop modal-backdrop-mid" id="topicModal" data-sheet-expandable>
+  <div class="modal-backdrop modal-backdrop-mid" id="topicModal">
     <div class="modal">
       <div class="modal-head">
         <div>
@@ -9773,7 +9590,7 @@
   </div>
 
   <!-- Modal: cadastrar equipe para artigos/temas -->
-  <div class="modal-backdrop modal-backdrop-top" id="topicTeamModal" data-sheet-expandable>
+  <div class="modal-backdrop modal-backdrop-top" id="topicTeamModal">
     <div class="modal modal-sm">
       <div class="modal-head">
         <div>
@@ -9836,7 +9653,7 @@
   </div>
 
   <!-- Modal: cadastrar disciplina -->
-  <div class="modal-backdrop modal-backdrop-top" id="subjectModal" data-sheet-expandable>
+  <div class="modal-backdrop modal-backdrop-top" id="subjectModal">
     <div class="modal modal-sm">
       <div class="modal-head">
         <h3 id="subjectModalTitle">Cadastrar Disciplina</h3>
@@ -9896,7 +9713,7 @@
   </div>
 
   <!-- Modal: cadastrar professor -->
-  <div class="modal-backdrop modal-backdrop-top" id="professorModal" data-sheet-expandable>
+  <div class="modal-backdrop modal-backdrop-top" id="professorModal">
     <div class="modal modal-sm">
       <div class="modal-head">
         <h3 id="professorModalTitle">Cadastrar Professor</h3>
@@ -10103,22 +9920,13 @@
 
   <!-- Modal: ativar notificações -->
   <div class="modal-backdrop" id="pushPermissionModal">
-    <div class="modal modal-sm" role="dialog" aria-modal="true"
-         aria-labelledby="pushPermissionTitle" aria-describedby="pushPermissionSummary pushPermissionExplanation">
+    <div class="modal modal-sm">
       <div class="modal-head">
-        <div class="push-permission-heading">
-          <span class="push-permission-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-              <path d="M10 21h4"/>
-            </svg>
-          </span>
-          <div>
-            <h3 id="pushPermissionTitle">Ativar notificações</h3>
-            <p class="push-permission-summary" id="pushPermissionSummary">
-              Receba avisos de convites, conclusões de atividades e outros eventos importantes.
-            </p>
-          </div>
+        <div>
+          <h3>Ativar notificações</h3>
+          <p style="font-size:.76rem;color:var(--muted);margin-top:3px;">
+            Receba avisos de convites, conclusões de atividades e outros eventos importantes.
+          </p>
         </div>
         <button class="icon-close" id="closePushPermissionModal" type="button" aria-label="Fechar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -10128,7 +9936,7 @@
         </button>
       </div>
 
-      <p class="push-permission-explanation" id="pushPermissionExplanation">
+      <p style="font-size:.78rem;color:var(--muted);line-height:1.55;">
         O sistema do seu aparelho vai perguntar se o Organiza Isso pode enviar notificações.
       </p>
 
@@ -10377,87 +10185,6 @@
       import.meta.env.VITE_SUPABASE_URL,
       import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
     );
-
-    let activities = [];
-    let doneIds = new Set();
-    let editingActivityId = null;
-    let editingActivityOriginalDue = null;
-    let editingActivityOriginalDates = [];
-    let activityDatesDraft = [];
-    let activityLinkedTopicIdsDraft = new Set();
-    let activityLinkedTopicTempIds = new Set();
-    let highlightedActivityTopicIds = new Set();
-    let activeFilter = "all";
-    let selectedSubject = "";
-    let currentUser = null;
-    let currentProfile = null;
-    let currentUserRole = null;
-    let deferredInstallPrompt = null;
-    let pushSyncInFlight = false;
-    const WEB_PUSH_VAPID_PUBLIC_KEY = "BE1Bz3LLKORctkAl9Sbk8Lu6rVDdvevB9Yudw4q5l72vIrdoGJsSuJmdNTRf4ZWQeQycW6udhXd5j_jAVfMZICg";
-    const PUSH_PROMPT_SESSION_KEY = "organizaisso_push_prompt_seen";
-    let professors = [];
-    let subjects = [];
-    let editingProfessorId = null;
-    let editingSubjectId = null;
-    let topicItems = [];
-    let activityTopicLinks = [];
-    let topicTeams = [];
-    let topicTeamMembers = [];
-    let topicClaims = [];
-    let topicDirectory = [];
-    let topicFilter = "all";
-    let selectedTopicSubject = "";
-    let editingTopicId = null;
-    let editingTopicTeamId = null;
-    let selectedTopicActivityId = "";
-    let selectedTopicMemberIds = new Set();
-    let editingTopicTeamMemberStatuses = new Map();
-    let selectedTopicTeamId = "";
-    let pendingCompletionAfterTeamCreateActivityId = null;
-    let reopenMyGroupsAfterTeamCreate = false;
-    let activityPendingInvites = [];
-    let topicPendingInvites = [];
-    let userNotifications = [];
-    let invitationActivityTeams = [];
-    let invitationTopicTeams = [];
-    let invitationDirectory = [];
-    let invitationRealtimeChannel = null;
-    let topicRealtimeChannel = null;
-    let completionRealtimeChannel = null;
-    let completionDates = new Map();
-    let teamInfoByActivity = new Map();
-    let pendingGroupCompletionActivityId = null;
-    let selectedGroupCompletionKey = "";
-    let completionPickerMode = "";
-    let completionGroups = [];
-    let completionAllGroups = [];
-    let completionPeople = [];
-    let groupCompletionAssignments = [];
-    let editingGroupCompletionRecord = null;
-    let selectedCompletionSnapshotMemberIds = new Set();
-    let shareRangeFilter = "14";
-    let shareStatusFilter = "pending";
-    let shareTeamOnly = false;
-    let shareShowMembers = false;
-    let shareShowState = false;
-    let shareShowProfessors = false;
-    let shareSource = "activities";
-    let currentSummaryRawText = "";
-    let privateActivityWorks = [];
-    let editingPrivateWorkId = null;
-    let siteNoticeResolver = null;
-    let activeSection = "activities";
-    let contentsState = {
-      path: "",
-      folder: null,
-      breadcrumbs: [],
-      items: [],
-      loaded: false,
-      loading: false,
-      error: null,
-      requestId: 0
-    };
 
     const $ = s => document.querySelector(s);
     const $$ = s => [...document.querySelectorAll(s)];
@@ -11911,7 +11638,6 @@
       if (!currentUser) closeCreateMenu();
 
       syncFabActionMenu();
-      syncMobileDock();
     }
 
     function updateAuthUI() {
@@ -12771,11 +12497,6 @@
       $("#kpiSoon").textContent = soon.length;
       $("#kpiScore").textContent = totalPoints.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
       $("#kpiDone").textContent = done.length;
-      $("#mobileKpiPending").textContent = pending.length;
-      $("#mobileKpiSoon").textContent = soon.length === 0 ? "Nenhum prazo nas próximas 48h"
-        : soon.length === 1 ? "1 prazo nas próximas 48h" : soon.length + " prazos nas próximas 48h";
-      $("#mobileKpiDone").textContent = done.length;
-      $("#mobileKpiScore").textContent = $("#kpiScore").textContent;
     }
 
     function resetTopicTeamMenuPosition() {
@@ -12828,36 +12549,9 @@
       menu.style.bottom = "auto";
     }
 
-    function positionOpenDisciplineMenu() {
-      if (!mobileSheetMedia.matches) return;
-      const menu = $("#subjectMenu.open, #topicFilterSubjectMenu.open");
-      if (!menu) return;
-      const trigger = menu.parentElement.querySelector(".custom-select-trigger");
-      const rect = trigger.getBoundingClientRect();
-      const viewport = window.visualViewport;
-      const viewportTop = viewport?.offsetTop ?? 0;
-      const viewportHeight = viewport?.height ?? window.innerHeight;
-      const top = Math.max(viewportTop, $(".topbar").getBoundingClientRect().bottom);
-      const bottom = Math.min(viewportTop + viewportHeight, $("#mobileDock").getBoundingClientRect().top);
-      if (rect.bottom <= top || rect.top >= bottom) {
-        closeAllCustomSelects();
-        return;
-      }
-
-      const spacing = 13;
-      const above = Math.max(0, rect.top - top - spacing);
-      const below = Math.max(0, bottom - rect.bottom - spacing);
-      const desiredHeight = Math.min(menu.scrollHeight, 260, viewportHeight * 0.42);
-      const openAbove = below < desiredHeight && above > below;
-      menu.classList.toggle("opens-above", openAbove);
-      menu.style.setProperty("--discipline-menu-space", `${openAbove ? above : below}px`);
-    }
-
     function closeAllCustomSelects() {
       $$(".custom-select-menu").forEach(m => m.classList.remove("open"));
       $$(".custom-select-trigger").forEach(t => t.classList.remove("active"));
-      $("#subjectTrigger").setAttribute("aria-expanded", "false");
-      $("#topicFilterSubjectTrigger").setAttribute("aria-expanded", "false");
       resetTopicTeamMenuPosition();
       const calendar = $("#calendarPopup");
       const calendarWasOpen = calendar.classList.contains("open");
@@ -13103,7 +12797,7 @@
 
     function setTopicFilterSubject(name = "") {
       selectedTopicSubject = name;
-      $("#topicFilterSubjectLabel").textContent = getFilterSubjectLabel(name);
+      $("#topicFilterSubjectLabel").textContent = name || "Todas as disciplinas";
 
       $("#topicFilterSubjectMenu").querySelectorAll("[data-topic-filter-subject]").forEach(option => {
         option.classList.toggle("selected", (option.dataset.topicFilterSubject || "") === name);
@@ -14234,13 +13928,14 @@
       });
 
       subjectMenu.innerHTML = html;
-      selectedSubjectLabel.textContent = getFilterSubjectLabel(selectedSubject);
+      selectedSubjectLabel.textContent = selectedSubject || "Todas as disciplinas";
 
       subjectMenu.querySelectorAll("[data-val]").forEach(opt => {
         opt.addEventListener("click", event => {
           if (event.target.closest("[data-filter-edit-subject]")) return;
 
           selectedSubject = opt.dataset.val || "";
+          selectedSubjectLabel.textContent = selectedSubject || "Todas as disciplinas";
           closeAllCustomSelects();
           renderList();
         });
@@ -14650,8 +14345,6 @@
         renderSubjectOptions();
         subjectMenu.classList.add("open");
         subjectTrigger.classList.add("active");
-        subjectTrigger.setAttribute("aria-expanded", "true");
-        positionOpenDisciplineMenu();
       }
     });
 
@@ -15288,7 +14981,7 @@
       topicFilter = "all";
       selectedTopicSubject = "";
       $("#topicSearchInput").value = "";
-      $("#topicFilterSubjectLabel").textContent = getFilterSubjectLabel("");
+      $("#topicFilterSubjectLabel").textContent = "Todas as disciplinas";
 
       $$(".tab-btn[data-topic-filter]").forEach(tab => {
         tab.classList.toggle("active", (tab.dataset.topicFilter || "all") === "all");
@@ -15483,10 +15176,7 @@
             ${pdfUrl ? `
               <a class="activity-detail-action" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer"
                  aria-label="Abrir PDF em nova aba">${detailIcons.pdf}Abrir PDF</a>
-            ` : `
-              <button type="button" class="activity-detail-action" disabled title="Nenhum PDF associado"
-                      aria-label="Abrir PDF (sem arquivo associado)">${detailIcons.pdf}Abrir PDF</button>
-            `}
+            ` : ""}
             ${currentUser && isStaff() ? `
               <button type="button" class="activity-detail-action" data-detail-action="edit">${detailIcons.edit}Editar</button>
               <button type="button" class="activity-detail-action danger" data-detail-action="delete">${detailIcons.delete}Excluir</button>
@@ -15822,9 +15512,6 @@
         compareActivityDisplayOrder(a, b, doneIds, getActivityReferenceDue, getDueInfo)
       );
 
-      $("#mobileActivityCount").textContent = filtered.length === 1
-        ? "1 atividade exibida" : filtered.length + " atividades exibidas";
-
       if (!filtered.length) {
         container.innerHTML = '<div class="empty-state">Nenhuma atividade localizada no fichamento do mural.</div>';
         return;
@@ -16149,7 +15836,6 @@
       );
 
       syncShareButtonAlignment();
-      positionOpenDisciplineMenu();
     }
 
     function keepFocusedFieldVisible(target = document.activeElement) {
@@ -16308,9 +15994,7 @@
 
       const backdrop = getTopOpenBackdrop();
       if (backdrop) {
-        if (backdrop.id === "oiQuickSheet") {
-          closeMobileQuickSheet(true);
-        } else if (backdrop.id === "siteNoticeModal") {
+        if (backdrop.id === "siteNoticeModal") {
           closeSiteNotice(false);
         } else {
           backdrop.classList.remove("open");
@@ -16388,7 +16072,6 @@
     updateVisualViewportVars();
     window.addEventListener("resize", updateVisualViewportVars);
     window.addEventListener("resize", syncFabActionMenu);
-    window.addEventListener("scroll", positionOpenDisciplineMenu, { passive: true });
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", () => {
@@ -16437,16 +16120,11 @@
         if (!modal || modal.querySelector(":scope > .sheet-drag-handle")) return;
 
         const isShareSheet = backdrop.id === "shareModal";
-        const canExpand = backdrop.hasAttribute("data-sheet-expandable");
-        const handle = document.createElement(isShareSheet || canExpand ? "button" : "div");
+        const handle = document.createElement(isShareSheet ? "button" : "div");
         handle.className = "sheet-drag-handle";
         if (isShareSheet) {
           handle.type = "button";
           handle.setAttribute("aria-label", "Expandir painel de compartilhamento");
-          handle.setAttribute("aria-expanded", "false");
-        } else if (canExpand) {
-          handle.type = "button";
-          handle.setAttribute("aria-label", "Expandir painel");
           handle.setAttribute("aria-expanded", "false");
         } else {
           handle.setAttribute("aria-hidden", "true");
@@ -16455,26 +16133,26 @@
 
         let dragState = null;
         let resetTimer = null;
-        let lastPointerUp = 0;
-        const setExpanded = expanded => {
-          backdrop.classList.toggle("sheet-expanded", expanded);
-          handle.setAttribute("aria-expanded", String(expanded));
-          handle.setAttribute("aria-label", expanded ? "Recolher painel" : "Expandir painel");
-        };
+        let lastSharePointerUp = 0;
 
-        if (isShareSheet || canExpand) {
+        if (isShareSheet) {
           handle.addEventListener("click", () => {
             if (!mobileSheetMedia.matches ||
                 !backdrop.classList.contains("open") ||
-                Date.now() - lastPointerUp < 380) return;
-            if (isShareSheet) setShareSheetExpanded(!backdrop.classList.contains("share-expanded"));
-            else setExpanded(!backdrop.classList.contains("sheet-expanded"));
+                Date.now() - lastSharePointerUp < 380) return;
+            setShareSheetExpanded(!backdrop.classList.contains("share-expanded"));
           });
         }
+
+        const clearInlineDragSize = () => {
+          modal.style.removeProperty("height");
+          modal.style.removeProperty("max-height");
+        };
 
         const snapBack = () => {
           modal.classList.remove("dragging");
           backdrop.style.removeProperty("opacity");
+          clearInlineDragSize();
 
           requestAnimationFrame(() => {
             modal.style.setProperty("--sheet-drag-y", "0px");
@@ -16512,44 +16190,26 @@
 
           dragState = null;
 
-          if (isShareSheet && mobileSheetMedia.matches) {
-            if (!cancelled) {
-              if (rawDy < -45 || velocity < -0.45) {
-                setShareSheetExpanded(true);
-              } else if (rawDy > 45 || velocity > 0.45) {
-                setShareSheetExpanded(false);
-              } else if (Math.abs(rawDy) < 12) {
-                setShareSheetExpanded(!backdrop.classList.contains("share-expanded"));
-              }
-            }
-            lastPointerUp = Date.now();
+          if (isShareSheet) {
+            lastSharePointerUp = Date.now();
+          }
+
+          if (!cancelled && !isShareSheet && (rawDy < -40 || velocity < -0.4)) {
+            backdrop.classList.add("sheet-expanded");
             snapBack();
             return;
           }
 
-          if (canExpand) {
-            lastPointerUp = Date.now();
-            if (!cancelled && Math.abs(rawDy) < 12) {
-              setExpanded(!backdrop.classList.contains("sheet-expanded"));
-              snapBack();
-              return;
-            }
-            if (!cancelled && (rawDy < -45 || (rawDy < 0 && velocity < -0.45))) {
-              setExpanded(true);
-              snapBack();
-              return;
-            }
-            if (!cancelled && rawDy > 45 && backdrop.classList.contains("sheet-expanded")) {
-              setExpanded(false);
-              snapBack();
-              return;
-            }
+          if (!cancelled && !isShareSheet && !shouldClose && backdrop.classList.contains("sheet-expanded") && (rawDy > 40 || velocity > 0.4)) {
+            backdrop.classList.remove("sheet-expanded");
+            snapBack();
+            return;
           }
 
           if (shouldClose) {
             modal.classList.remove("dragging");
-            if (backdrop.id === "oiQuickSheet") closeMobileQuickSheet(true);
-            else backdrop.classList.remove("open");
+            backdrop.classList.remove("open", "sheet-expanded");
+            clearInlineDragSize();
 
             requestAnimationFrame(() => {
               backdrop.style.removeProperty("opacity");
@@ -16585,7 +16245,8 @@
           dragState = {
             pointerId: event.pointerId,
             startY: event.clientY,
-            startedAt: performance.now()
+            startedAt: performance.now(),
+            startHeight: modal.getBoundingClientRect().height
           };
 
           modal.classList.add("dragging");
@@ -16604,19 +16265,22 @@
 
           const rawDy = event.clientY - dragState.startY;
 
-          // Para baixo acompanha o dedo; para cima aplica resistência elástica.
-          const visualDy = rawDy >= 0
-            ? rawDy
-            : -Math.min(Math.abs(rawDy) * 0.18, 24);
-
-          modal.style.setProperty("--sheet-drag-y", `${visualDy}px`);
-
-          if (rawDy > 0) {
+          if (rawDy >= 0) {
+            clearInlineDragSize();
+            modal.style.setProperty("--sheet-drag-y", `${rawDy}px`);
             const sheetHeight = Math.max(1, modal.getBoundingClientRect().height);
             const progress = Math.min(rawDy / (sheetHeight * 0.8), 1);
             backdrop.style.opacity = String(1 - progress * 0.55);
           } else {
+            // Puxar para cima expande a altura sem descolar o bottom sheet do rodape
+            modal.style.setProperty("--sheet-drag-y", "0px");
             backdrop.style.removeProperty("opacity");
+            if (!isShareSheet) {
+              const maxH = Math.max(dragState.startHeight, window.innerHeight - 12);
+              const nextH = Math.min(maxH, dragState.startHeight + Math.abs(rawDy));
+              modal.style.setProperty("height", `${nextH}px`, "important");
+              modal.style.setProperty("max-height", `${nextH}px`, "important");
+            }
           }
 
           event.preventDefault();
@@ -16627,12 +16291,10 @@
       });
 
       const observer = new MutationObserver(mutations => {
-        for (const { target } of mutations) {
-          if (!target.classList.contains("open") && target.classList.contains("sheet-expanded")) {
+        for (const m of mutations) {
+          const target = m.target;
+          if (target && !target.classList.contains("open") && target.classList.contains("sheet-expanded")) {
             target.classList.remove("sheet-expanded");
-            const handle = target.querySelector(".sheet-drag-handle");
-            handle?.setAttribute("aria-expanded", "false");
-            handle?.setAttribute("aria-label", "Expandir painel");
           }
         }
         syncSheetBodyLock();
@@ -16648,127 +16310,9 @@
       syncSheetBodyLock();
     }
 
-
-    function getFilterSubjectLabel(subject) {
-      return subject || (mobileSheetMedia.matches ? "Disciplinas" : "Todas as disciplinas");
-    }
-
-    function syncMobileDock() {
-      for (const button of $$("#mobileDock [data-dock-section]")) {
-        if (button.dataset.dockSection === activeSection) {
-          button.setAttribute("aria-current", "page");
-        } else {
-          button.removeAttribute("aria-current");
-        }
-      }
-      $("#mobileMyWorks span").textContent = currentUser ? "Trabalhos" : "Conta";
-    }
-
-    function closeMobileQuickSheet(restoreFocus = false) {
-      const sheet = $("#oiQuickSheet");
-      sheet.classList.remove("open");
-      sheet.hidden = true;
-      const trigger = $("#mobileQuickOpen");
-      trigger.setAttribute("aria-expanded", "false");
-      if (restoreFocus && mobileSheetMedia.matches) trigger.focus({ preventScroll: true });
-    }
-
-    function setupMobileDock() {
-      const dock = $("#mobileDock");
-      const sheet = $("#oiQuickSheet");
-      const actions = {
-        create: () => activeSection === "topics" ? openTopicModal() : openCreateActivityModal(),
-        work: () => openMyWorkEditor(),
-        team: () => openTopicTeamCreationModal(),
-        groups: () => openMyGroupsModal(),
-        share: () => activeSection === "myworks" ? $("#shareMyWorksBtn").click() : openShareModal(),
-        login: () => $("#authBtn").click()
-      };
-
-      dock.addEventListener("click", event => {
-        const button = event.target.closest("[data-dock-section]");
-        if (!button) return;
-        const section = button.dataset.dockSection;
-        if (section === "myworks") {
-          if (currentUser) openMyWorksScreen();
-          else actions.login();
-          return;
-        }
-        if (section === "topics") highlightedActivityTopicIds = new Set();
-        setActiveSection(section);
-        window.scrollTo(0, 0);
-      });
-
-      $("#mobileShareAgenda").addEventListener("click", () => openShareModal());
-      $("#mobileAgendaDate").textContent = new Intl.DateTimeFormat("pt-BR", {
-        weekday: "long", day: "numeric", month: "long"
-      }).format(new Date());
-
-      $("#mobileQuickOpen").addEventListener("click", () => {
-        closeUserMenu();
-        const myWorks = activeSection === "myworks";
-        const visible = {
-          create: currentUser && isStaff() && ["activities", "topics"].includes(activeSection),
-          work: currentUser && myWorks,
-          team: currentUser && !myWorks,
-          share: myWorks || activeSection === "activities",
-          groups: currentUser,
-          login: !currentUser
-        };
-        for (const button of sheet.querySelectorAll("[data-mobile-quick]")) {
-          button.hidden = !visible[button.dataset.mobileQuick];
-        }
-        sheet.querySelector('[data-mobile-quick="create"] span').textContent =
-          activeSection === "topics" ? "Novo artigo ou tema" : "Nova atividade";
-        sheet.querySelector('[data-mobile-quick="share"] span').textContent =
-          myWorks ? "Compartilhar trabalhos" : "Compartilhar agenda";
-        sheet.hidden = false;
-        sheet.classList.add("open");
-        $("#mobileQuickOpen").setAttribute("aria-expanded", "true");
-        sheet.querySelector("[data-mobile-quick]:not([hidden])")?.focus({ preventScroll: true });
-      });
-
-      sheet.addEventListener("click", event => {
-        const button = event.target.closest("[data-mobile-quick]");
-        if (button && !button.hidden) {
-          closeMobileQuickSheet();
-          actions[button.dataset.mobileQuick]();
-        } else if (event.target === sheet || event.target.closest("#mobileQuickClose")) {
-          closeMobileQuickSheet(true);
-        }
-      });
-      sheet.addEventListener("keydown", event => {
-        if (event.key !== "Tab") return;
-        const controls = [...sheet.querySelectorAll("button:not([hidden])")];
-        const destination = event.shiftKey && document.activeElement === controls[0]
-          ? controls.at(-1)
-          : !event.shiftKey && document.activeElement === controls.at(-1) ? controls[0] : null;
-        if (destination) {
-          event.preventDefault();
-          destination.focus();
-        }
-      });
-      const search = $("#searchInput");
-      const topicSearch = $("#topicSearchInput");
-      const desktopSearch = search.placeholder;
-      const desktopTopicSearch = topicSearch.placeholder;
-      const syncFilterLabels = () => {
-        search.placeholder = mobileSheetMedia.matches ? "Buscar atividade…" : desktopSearch;
-        topicSearch.placeholder = mobileSheetMedia.matches ? "Buscar artigos…" : desktopTopicSearch;
-        selectedSubjectLabel.textContent = getFilterSubjectLabel(selectedSubject);
-        $("#topicFilterSubjectLabel").textContent = getFilterSubjectLabel(selectedTopicSubject);
-      };
-      mobileSheetMedia.addEventListener("change", event => {
-        if (!event.matches) closeMobileQuickSheet();
-        syncFilterLabels();
-      });
-      syncFilterLabels();
-      syncMobileDock();
-    }
-
-    setupMobileDock();
     setupBottomSheets();
     setupInstallExperience();
+
 
     function closeUserMenu() {
       $("#userMenu").classList.remove("open");
@@ -17125,10 +16669,7 @@
       if (!isOpen) {
         renderTopicFilterSubjectMenu();
         menu.classList.add("open");
-        const trigger = $("#topicFilterSubjectTrigger");
-        trigger.classList.add("active");
-        trigger.setAttribute("aria-expanded", "true");
-        positionOpenDisciplineMenu();
+        $("#topicFilterSubjectTrigger").classList.add("active");
       }
     });
 
@@ -17826,7 +17367,7 @@
       });
 
       generateAndDisplaySummary();
-      setShareSheetExpanded(false);
+      setShareSheetExpanded(true);
       shareModal.classList.add("open");
     }
 
@@ -18646,10 +18187,6 @@
 
     window.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        if ($("#oiQuickSheet").classList.contains("open")) {
-          closeMobileQuickSheet(true);
-          return;
-        }
         closeCreateMenu();
         closeFabActionMenu();
         addModal.classList.remove("open");
@@ -18710,6 +18247,77 @@
     }
 
     initializeApp();
+/* Mobile view controller. No network, data mutations, or replacement of app handlers. */
+(function oiMobile() {
+  const q=(s,r=document)=>r.querySelector(s), qa=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const app=q('.app'); if(!app||q('.oi-dock'))return;
+  const live=typeof setActiveSection==='function';
+  const media=matchMedia('(max-width:820px)');
+  const icon=(name)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({agenda:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 4-4"/>',library:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10H3z"/><path d="M3 11h18"/>',team:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5v1"/>',work:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7m-7 4h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',share:'<path d="M12 15V3m-5 5 5-5 5 5M5 13v7h14v-7"/>',arrow:'<path d="m9 18 6-6-6-6"/>',check:'<path d="m5 12 4 4L19 6"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'})[name]||''}</svg>`;
+  const make=(tag,cl,html)=>{let e=document.createElement(tag);e.className=cl;e.innerHTML=html;return e;};
+  const active=()=>['activities','contents','topics','myWorks'].find(k=>{let v=q('#'+k+'View');return v&&!v.hidden;})||'activities';
+  const logged=()=>live?Boolean(typeof currentUser!=='undefined'&&currentUser):!q('#authBtn:not([hidden])');
+  const previewTo=(screen)=>parent.postMessage({oiPreview:screen},'*');
+  const click=(id)=>{if(live)q('#'+id)?.click();else{const map={authBtn:'login',openMyWorkPickerBtn:'workedit',shareMyWorksBtn:'share',shareActivitiesDesktopBtn:'share',myGroupsBtn:'groups'};if(map[id])previewTo(map[id]);}};
+  const dock=make('nav','oi-dock oi-mobile-only',`<button type="button" data-oi-nav="activities">${icon('agenda')}<span>Agenda</span></button><button type="button" data-oi-nav="contents">${icon('library')}<span>Materiais</span></button><button type="button" class="oi-add" aria-label="Abrir ações rápidas" aria-haspopup="dialog">${icon('plus')}</button><button type="button" data-oi-nav="topics">${icon('team')}<span>Equipes</span></button><button type="button" data-oi-nav="myWorks">${icon('work')}<span>Trabalhos</span></button>`);
+  dock.setAttribute('aria-label','Navegação mobile'); app.append(dock);
+  const sheet=make('div','modal-backdrop oi-quick-sheet oi-mobile-only',`<div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="oi-quick-title"><div class="modal-head"><h3 id="oi-quick-title">O que vamos fazer?</h3><button type="button" class="icon-close" aria-label="Fechar ações rápidas">×</button></div><div class="oi-quick-actions"></div></div>`);
+  sheet.id='oiQuickSheet'; sheet.hidden=true; document.body.append(sheet); setupBottomSheets();
+  const closeSheet=()=>{sheet.classList.remove('open');sheet.hidden=true;};
+  function syncSheetHidden(){if(!sheet.classList.contains('open'))sheet.hidden=true;}
+  new MutationObserver(syncSheetHidden).observe(sheet,{attributes:true,attributeFilter:['class']});
+  sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('.icon-close'))closeSheet();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open')){e.stopImmediatePropagation();closeSheet();q('.oi-add',dock).focus();}},true);
+  const quick=(label,name,fn)=>{const b=make('button','',icon(name)+`<span></span>`);b.type='button';q('span',b).textContent=label;b.addEventListener('click',()=>{closeSheet();fn();});q('.oi-quick-actions',sheet).append(b);};
+  q('.oi-add',dock).addEventListener('click',()=>{
+    const section=active();q('.oi-quick-actions',sheet).replaceChildren();
+    if(logged()){
+      if(section==='myWorks')quick('Escolher atividade','plus',()=>click('openMyWorkPickerBtn'));
+      else {if(!live||typeof isStaff==='function'&&isStaff()&&section!=='contents')quick(section==='topics'?'Novo artigo ou tema':'Nova atividade','plus',()=>live?(section==='topics'?openTopicModal():openCreateActivityModal()):previewTo(section==='topics'?'topic':'create'));quick('Novo grupo','team',()=>live?openTopicTeamCreationModal():previewTo('team'));}
+    }else quick('Entrar na conta','account',()=>click('authBtn'));
+    if(section==='activities'||section==='myWorks')quick('Compartilhar '+(section==='myWorks'?'trabalhos':'agenda'),'share',()=>click(section==='myWorks'?'shareMyWorksBtn':'shareActivitiesDesktopBtn'));
+    if(logged())quick('Meus grupos','team',()=>click('myGroupsBtn'));
+    sheet.hidden=false;sheet.classList.add('open');q('.oi-quick-actions button',sheet)?.focus();
+  });
+  qa('[data-oi-nav]',dock).forEach(b=>b.addEventListener('click',()=>{
+    closeSheet();const target=b.dataset.oiNav;
+    if(live){if(target==='myWorks'){if(logged())click('myWorksBtn');else click('authBtn');}else{q(`[data-section="${target}"]`)?.click();window.scrollTo({top:0,behavior:'instant'});}}
+    else if(target!==active()){if(target==='myWorks'&&!logged()){previewTo('login');return;}const map={activities:'mural',contents:'library',topics:'articles',myWorks:'work'};parent.postMessage({oiPreview:map[target]},'*');}
+  }));
+  const act=q('#activitiesView');let hero,heading,listHead;
+  if(act){
+    heading=make('div','oi-pagehead oi-mobile-only',`<div><div class="oi-eyebrow">CADERNO DE BORDO</div><h2>Minha agenda</h2><p class="oi-today"></p></div><button type="button" class="oi-icon-button" aria-label="Compartilhar agenda" title="Compartilhar agenda">${icon('share')}</button>`);
+    q('.oi-today',heading).textContent=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+    q('button',heading).addEventListener('click',()=>click('shareActivitiesDesktopBtn'));
+    hero=make('section','oi-summary oi-mobile-only',`<div class="oi-summary-top"><span>Panorama de entregas</span>${icon('agenda')}</div><div class="oi-summary-main"><strong data-oi-kpi="kpiPending">—</strong><span>atividades pendentes</span></div><div class="oi-summary-alert"></div><div class="oi-summary-stats"><div><strong data-oi-kpi="kpiDone">—</strong><span>concluídas</span></div><div><strong data-oi-kpi="kpiScore">—</strong><span>pontos em jogo</span></div></div>`);
+    act.prepend(heading,hero);
+    listHead=make('div','oi-listhead oi-mobile-only','<h3>Atividades</h3><span></span>');
+    const toolbar=q('.toolbar',act);if(toolbar)toolbar.before(listHead);
+    const input=q('#searchInput');if(input){input.dataset.oiOriginalPlaceholder=input.placeholder;}
+  }
+  const topicInput=q('#topicSearchInput');if(topicInput)topicInput.dataset.oiOriginalPlaceholder=topicInput.placeholder;
+  function decorateCard(card){
+    if(live||card.dataset.oiCardReady)return;
+    card.dataset.oiCardReady='true';
+    card.addEventListener('click',e=>{if(!media.matches||e.target.closest('button,a,input,select,textarea'))return;previewTo(card===q('#activityList .activity-card')?'details':'details-no-pdf');});
+  }
+  function refresh(){
+    const section=active();qa('[data-oi-nav]',dock).forEach(b=>{if(b.dataset.oiNav===section)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+    if(!media.matches)return;
+    ['selectedSubjectLabel','topicFilterSubjectLabel'].forEach(id=>{const e=q('#'+id);if(e){const text=e.textContent.trim();e.classList.toggle('oi-all-disciplines',text==='Todas as disciplinas');e.parentElement.title=text;}});
+    if(hero){qa('[data-oi-kpi]',hero).forEach(e=>{const v=q('#'+e.dataset.oiKpi)?.textContent.trim()||'0';if(e.textContent!==v)e.textContent=v;});const soon=Number(q('#kpiSoon')?.textContent||0);const text=soon===0?'Nenhum prazo nas próximas 48h':soon===1?'1 prazo nas próximas 48h':`${soon} prazos nas próximas 48h`;if(q('.oi-summary-alert',hero).textContent!==text)q('.oi-summary-alert',hero).textContent=text;}
+    const cards=qa('#activityList .activity-card');cards.forEach(decorateCard);
+    if(listHead){const t=cards.length===1?'1 atividade exibida':`${cards.length} atividades exibidas`;if(q('span',listHead).textContent!==t)q('span',listHead).textContent=t;}
+    const privateLabel=q('[data-oi-nav="myWorks"] span',dock);let label=logged()?'Trabalhos':'Conta';if(privateLabel.textContent!==label)privateLabel.textContent=label;
+  }
+  let pending=false;const queue=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;refresh();});};
+  function onSize(){qa('[data-oi-original-placeholder]').forEach(input=>{input.placeholder=media.matches?(input.id==='topicSearchInput'?'Buscar artigos…':'Buscar atividade…'):input.dataset.oiOriginalPlaceholder;});if(!media.matches)closeSheet();queue();}
+  media.addEventListener('change',onSize);
+  const watch=[q('#activityList'),q('.kpi-grid'),...qa('.section-view',app),q('#authBtn'),q('#userMenu')].filter(Boolean);
+  const observer=new MutationObserver(queue);watch.forEach(e=>observer.observe(e,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true}));
+  onSize();refresh();
+})();
+
   </script>
 </body>
 </html>
