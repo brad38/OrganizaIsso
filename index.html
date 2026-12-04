@@ -6842,6 +6842,16 @@
       opacity: 0.72;
     }
 
+    /* A escolha bloqueia a selecao da equipe, nao o acesso ao PDF. */
+    .topic-card.locked:has(.topic-pdf-action[href]) {
+      opacity: 1;
+    }
+    .topic-card.locked:has(.topic-pdf-action[href]) > .topic-card-main,
+    .topic-card.locked:has(.topic-pdf-action[href]) > .topic-teams-box,
+    .topic-card.locked:has(.topic-pdf-action[href]) .topic-card-actions > :first-child {
+      opacity: 0.72;
+    }
+
     .topic-card-main {
       overflow: visible;
       gap: 10px;
