@@ -5311,7 +5311,9 @@
     .activity-detail-footer {position:sticky;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 34px max(22px,env(safe-area-inset-bottom));margin-top:18px;border-top:1px solid var(--border);background:#131519}
     .activity-detail-actions {display:flex;flex-wrap:wrap;gap:7px}
     .activity-detail-action {display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#1E2229;color:var(--parchment);font-size:.78rem;cursor:pointer;text-decoration:none}
-    .activity-detail-action:hover:not(:disabled) {border-color:#3F4859;background:#262B34}
+    @media(hover:hover) and (pointer:fine) {
+      .activity-detail-action:hover:not(:disabled) {border-color:#3F4859;background:#262B34}
+    }
     .activity-details-dialog .activity-detail-action:disabled {
       background: var(--input-bg);
       color: var(--text-discreet);
@@ -5333,6 +5335,9 @@
       .activity-detail-footer {flex-direction:column;align-items:stretch;gap:10px;padding:12px 18px calc(16px + env(safe-area-inset-bottom));margin-top:14px}
       .activity-detail-footer .check-btn {min-height:44px}
       .activity-detail-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+      .activity-detail-actions > [data-detail-action="delete"] {grid-column:1 / -1}
+      /* Keep the native dialog backdrop stable during external-tab handoff. */
+      .activity-details-dialog::backdrop {animation:none}
       .activity-detail-action {min-width:0;min-height:46px;white-space:normal;text-align:center}
     }
     @media(prefers-reduced-motion:reduce) {
@@ -15261,7 +15266,7 @@
               <button type="button" class="activity-detail-action" data-detail-action="work">${detailIcons.work}Meus trabalhos</button>
             ` : ""}
             ${pdfUrl ? `
-              <a class="activity-detail-action" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer"
+              <a class="activity-detail-action" data-detail-pdf href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer"
                  aria-label="Abrir PDF em nova aba">${detailIcons.pdf}Abrir PDF</a>
             ` : `
               <button type="button" class="activity-detail-action" disabled title="Nenhum PDF associado"
@@ -15466,6 +15471,12 @@
       shareHoldPoint = null;
     }
     activityDetailsDialog.addEventListener("pointerdown",event => {
+      // A touch on the PDF link must not move focus or scroll the modal before
+      // the native link opens. Keyboard activation and desktop links stay native.
+      if (event.pointerType === "touch" && event.isPrimary && event.target.closest("[data-detail-pdf]")) {
+        event.preventDefault();
+        return;
+      }
       const button = event.target.closest('[data-detail-action="share"]');
       if (!button || event.button !== 0 || !event.isPrimary) return;
       // Uma nova pressão é um novo gesto; suprimir apenas o clique fantasma do toque longo.
