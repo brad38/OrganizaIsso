@@ -3037,6 +3037,22 @@
       justify-content: center;
     }
 
+    .topic-card-actions.has-pdf {
+      justify-content: space-between;
+    }
+    .topic-card-actions .topic-pdf-action {
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+    .topic-card-actions .topic-pdf-action[disabled] {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    @media (max-width: 820px) {
+      .topic-card-actions.has-pdf { flex-wrap: wrap; }
+      .topic-card-actions.has-pdf .topic-pdf-action { margin-left: 0; }
+    }
+
     .topic-empty {
       grid-column: 1 / -1;
       padding: 44px 16px;
@@ -9455,7 +9471,7 @@
             <textarea
               id="topicNotes"
               maxlength="1800"
-              placeholder="Link do artigo, orientações da professora, páginas relevantes"
+              placeholder="Observações e link do PDF em uma linha separada"
             ></textarea>
           </div>
         </div>
@@ -13535,10 +13551,19 @@
             }).join("")
           : '<span style="font-size:.76rem;color:var(--muted-dark);font-style:italic;">Nenhuma equipe escolheu esta opção ainda.</span>';
 
-        const notesHtml = topic.notes
-          ? (/^https?:\/\/\S+$/i.test(topic.notes.trim())
-              ? `<a class="content-action" href="${escapeHtml(topic.notes.trim())}" target="_blank" rel="noopener noreferrer">Abrir material</a>`
-              : `<p class="topic-notes">${escapeHtml(topic.notes)}</p>`)
+        const isArticle = (topic.item_type || "Artigo") === "Artigo";
+        const noteLines = String(topic.notes || "").split(/\r?\n/);
+        const pdfLineIndex = isArticle ? noteLines.findIndex(line => /^https?:\/\/\S+$/i.test(line.trim()) && getActivityPdfUrl(line.trim())) : -1;
+        const pdfUrl = pdfLineIndex >= 0 ? getActivityPdfUrl(noteLines[pdfLineIndex].trim()) : null;
+        const visibleNotes = noteLines.filter((_, index) => index !== pdfLineIndex).join("\n").trim();
+        const notesHtml = visibleNotes
+          ? (!isArticle && /^https?:\/\/\S+$/i.test(visibleNotes) && getActivityPdfUrl(visibleNotes)
+              ? `<a class="content-action" href="${escapeHtml(visibleNotes)}" target="_blank" rel="noopener noreferrer">Abrir material</a>`
+              : `<p class="topic-notes">${escapeHtml(visibleNotes)}</p>`)
+          : "";
+        const pdfActionHtml = isArticle ? (pdfUrl
+          ? `<a class="content-action topic-pdf-action" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM9 13h6m-6 4h6"/></svg>Abrir PDF</a>`
+          : `<button type="button" class="content-action topic-pdf-action" disabled title="Nenhum PDF associado">Abrir PDF</button>`)
           : "";
 
         let actionHtml = "";
@@ -13630,8 +13655,9 @@
               ${teamsHtml}
             </div>
 
-            <div class="topic-card-actions">
+            <div class="topic-card-actions${isArticle ? " has-pdf" : ""}">
               ${actionHtml}
+              ${pdfActionHtml}
             </div>
           </article>
         `;
