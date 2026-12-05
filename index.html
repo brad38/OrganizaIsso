@@ -8557,6 +8557,7 @@
     .topic-deadline { white-space: normal; }
     .topic-deadline.expired { color: #FBBF24; }
     .topic-choice-closed { cursor: default; }
+    .topic-own-team-note { color: var(--muted); font-size: .72rem; font-weight: 400; }
     #topicChoiceDue { color-scheme: dark; min-width: 0; width: 100%; }
     #topicChoiceDue:disabled { opacity: .75; }
     @media (min-width: 821px) {
@@ -13639,7 +13640,7 @@
               return `
                 <div class="topic-team-item">
                   <div>
-                    <span class="topic-team-name">${escapeHtml(team?.name || "Equipe")}</span>
+                    <span class="topic-team-name">${escapeHtml(team?.name || "Equipe")}${choiceClosed && isCurrentUserInTopicTeam(claim.team_id) ? ' <span class="topic-own-team-note">(Sua equipe)</span>' : ""}</span>
                     <span class="topic-team-members">
                       ${memberNames.length
                         ? `Integrantes: ${escapeHtml(memberNames.join(", "))}`
@@ -13685,10 +13686,10 @@
 
         let actionHtml = "";
 
-        if (myClaim) {
-          actionHtml = '<span class="content-action">Sua equipe escolheu</span>';
-        } else if (choiceClosed) {
+        if (choiceClosed) {
           actionHtml = '<span class="content-action topic-choice-closed" aria-disabled="true">Prazo encerrado</span>';
+        } else if (myClaim) {
+          actionHtml = '<span class="content-action">Sua equipe escolheu</span>';
         } else if (isLocked) {
           actionHtml = '<span class="content-action" aria-disabled="true">Já escolhido</span>';
         } else {
@@ -13705,7 +13706,7 @@
 
         return `
           <article
-            class="topic-card ${isLocked ? "locked" : ""} ${highlightedActivityTopicIds.has(topic.id) ? "activity-linked-highlight" : ""}"
+            class="topic-card ${(isLocked || choiceClosed) ? "locked" : ""} ${choiceClosed ? "choice-closed" : ""} ${highlightedActivityTopicIds.has(topic.id) ? "activity-linked-highlight" : ""}"
             data-topic-card-id="${topic.id}"
           >
             <div class="topic-card-main">
