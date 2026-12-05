@@ -8561,6 +8561,40 @@
     #topicChoiceDue { color-scheme: dark; min-width: 0; width: 100%; }
     #topicChoiceDue:disabled { opacity: .75; }
     @media (min-width: 821px) {
+      /* Reserve a full action row and bottom padding in every material card. */
+      .app .contents-grid > .content-card {
+        box-sizing: border-box;
+        height: 168px;
+        min-height: 168px;
+        max-height: 168px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        justify-content: stretch;
+        justify-items: stretch;
+        gap: 10px;
+        padding: 15px;
+        overflow: hidden;
+      }
+      .app .contents-grid > .content-card.folder-card {
+        height: 148px;
+        min-height: 148px;
+        max-height: 148px;
+      }
+      .app .contents-grid .content-card-top {
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+      .app .contents-grid .content-card-spacer { display: none; }
+      .app .contents-grid .folder-card > .content-action,
+      .app .contents-grid .content-card-actions {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+      }
+      .app .contents-grid .content-action { min-height: 36px; }
       .app .topic-card {
         height: 450px;
         min-height: 450px;
