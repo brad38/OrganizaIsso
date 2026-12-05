@@ -8561,16 +8561,24 @@
     #topicChoiceDue:disabled { opacity: .75; }
     @media (min-width: 821px) {
       .app .topic-card {
-        height: 430px;
-        min-height: 430px;
-        max-height: 430px;
+        height: 450px;
+        min-height: 450px;
+        max-height: 450px;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr) 146px auto;
+        justify-content: stretch;
+        justify-items: stretch;
         gap: 12px;
         overflow: hidden;
       }
+      .app .topic-card > :is(.topic-card-main, .topic-teams-box, .topic-card-actions) {
+        min-width: 0;
+        width: 100%;
+      }
       .app .topic-card-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-      .app .topic-card-main > :not(.topic-notes) { flex-shrink: 0; }
+      .app .topic-card-main > * { flex-shrink: 0; }
+      .app .topic-card-main .topic-notes { flex: 0 0 auto; max-height: none; overflow: visible; }
       .app .topic-teams-box { box-sizing: border-box; height: 146px; min-height: 146px; max-height: 146px; overflow-y: auto; }
       .app .topic-teams-box > * { flex-shrink: 0; }
       .app .topic-card-actions { min-height: 44px; }
