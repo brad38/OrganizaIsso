@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { getActivityPdfUrl } from "../activity-pdf.js";
+import { articleTools, createArticleHandlers } from "../lib/mcp-articles.js";
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
 const SUPABASE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
@@ -8,11 +9,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const property = (type, description, extra = {}) => ({ type, description, ...extra });
 
 const tools = [
+  ...articleTools,
   { name: "listar_atividades", title: "Listar atividades", description: "Lista atividades e mostra quais estão concluídas pelo usuário autenticado. Use antes de marcar uma conclusão e para encontrar o ID correto.", inputSchema: { type: "object", properties: { busca: property("string", "Busca por título ou disciplina"), pendentes: property("boolean", "Se verdadeiro, retorna só atividades não concluídas"), limite: property("integer", "Quantidade máxima (1 a 100)", { minimum: 1, maximum: 100 }) }, additionalProperties: false } },
   { name: "listar_grupos", title: "Listar meus grupos", description: "Lista os grupos dos quais a conta participa ou é proprietária e seus identificadores para concluir atividades em grupo.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "listar_pessoas", title: "Listar colegas", description: "Lista usuários disponíveis para selecionar a dupla pelo nome e ID, sem presumir identidade quando nomes se repetem.", inputSchema: { type: "object", properties: { busca: property("string", "Nome a pesquisar") }, additionalProperties: false } },
   { name: "listar_notificacoes", title: "Minhas notificações", description: "Mostra as notificações da conta atual no Organiza Isso.", inputSchema: { type: "object", properties: { limite: property("integer", "Máximo de 50 notificações", { minimum: 1, maximum: 50 }) }, additionalProperties: false } },
-  { name: "verificar_permissao_cadastro", title: "Verificar permissão para cadastrar", description: "Use PRIMEIRO quando a pessoa pedir para cadastrar uma atividade, antes de pedir qualquer campo. Confere na conta autenticada se ela pode cadastrar; se pode_cadastrar=false, informe e não continue. Consulta de leitura, não cadastra.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "verificar_permissao_cadastro", title: "Verificar permissão para cadastrar", description: "Use primeiro quando a pessoa pedir para cadastrar uma atividade, artigo ou tema, antes de pedir os campos. Se pode_cadastrar=false, informe que a conta não pode publicar. A escolha de artigos por uma equipe aceita tem regra própria. Esta ferramenta é apenas de consulta.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   {
     name: "preparar_atividade",
     title: "Preparar cadastro",
@@ -35,13 +37,13 @@ const tools = [
   },
   { name: "preparar_edicao", title: "Preparar edição", description: "Edita título e/ou descrição de uma atividade existente, preservando ID, prazo, pontuação, modalidade e membros. Exige owner/admin/editor e confirmação na conversa antes de executar. NÃO cria uma segunda atividade. Localize primeiro o ID por listar_atividades.", inputSchema: { type: "object", properties: { atividade_id: property("string", "UUID da atividade existente"), novo_titulo: property("string", "Novo título; omitir se não mudar"), nova_descricao: property("string", "Nova descrição; omitir se não mudar; vazia para apagar") }, required: ["atividade_id"], additionalProperties: false } },
   { name: "preparar_conclusao", title: "Preparar conclusão", description: "Confere modalidade, colegas cadastrados e não cadastrados, prepara descrição personalizada e pede confirmação na própria conversa antes de registrar. NÃO conclui nada. Se houver pessoas sem conta, pergunte se os nomes devem entrar na descrição personalizada opcional e só então envie incluir_nomes_na_descricao. Pessoas sem conta nunca recebem conclusão como membros.", inputSchema: { type: "object", properties: { atividade_id: property("string", "UUID da atividade"), nomes_colegas: property("array", "Nomes informados pelo usuário para verificar cadastro", { items: { type: "string" } }), parceiro_id: property("string", "UUID do colega cadastrado para dupla"), grupo_id: property("string", "UUID do grupo existente"), incluir_nomes_na_descricao: property("boolean", "Resposta explícita do usuário sobre incluir nomes de pessoas sem cadastro na descrição opcional"), conclusao_apenas_minha: property("boolean", "Usuário concordou expressamente em registrar apenas sua própria conclusão quando dupla/grupo não pode ser vinculado"), descricao_personalizada: property("string", "Texto opcional do trabalho privado") }, required: ["atividade_id"], additionalProperties: false } },
-  { name: "confirmar_acao", title: "Executar ação aprovada", description: "Finaliza a criação, edição ou conclusão SOMENTE quando o usuário confirmou explicitamente o resumo na conversa. Não abre outra aba. Nunca configure confirmado_na_conversa=true com base somente em pedido inicial, dados preenchidos ou confirmação genérica anterior.", inputSchema: { type: "object", properties: { proposta_id: property("string", "UUID retornado por preparar_atividade, preparar_edicao ou preparar_conclusao"), confirmado_na_conversa: property("boolean", "true SOMENTE após o usuário confirmar explicitamente o resumo desta proposta na conversa") }, required: ["proposta_id", "confirmado_na_conversa"], additionalProperties: false } }
+  { name: "confirmar_acao", title: "Executar ação aprovada", description: "Executa uma proposta de atividade, artigo, escolha, vínculo, equipe ou convite somente após o usuário confirmar explicitamente o resumo desta proposta na conversa. Não abre outra aba.", inputSchema: { type: "object", properties: { proposta_id: property("string", "UUID retornado por uma ferramenta preparar_*"), confirmado_na_conversa: property("boolean", "true somente após a confirmação explícita do resumo desta proposta") }, required: ["proposta_id", "confirmado_na_conversa"], additionalProperties: false } }
 ].map(tool => ({
   ...tool,
   securitySchemes: [{ type: "oauth2", scopes: [] }],
   annotations: {
     readOnlyHint: tool.name !== "confirmar_acao",
-    destructiveHint: false,
+    destructiveHint: tool.name === "confirmar_acao",
     openWorldHint: false
   }
 }));
@@ -79,6 +81,10 @@ async function prepare(db, userId, actionType, payload, summary) {
   const { data, error } = await db.from("mcp_pending_actions")
     .insert({ user_id: userId, action_type: actionType, payload, summary })
     .select("id,expires_at").single();
+  if (error?.code === "23514" && error.message?.includes("mcp_pending_actions_action_type_check")
+      && (actionType === "manage_articles" || actionType === "manage_article_teams")) {
+    throw new Error("As alterações de Artigos & Equipes aguardam a migração do banco de dados.");
+  }
   if (error) throw error;
   return {
     estado: "AGUARDANDO_CONFIRMACAO_NO_CHAT",
@@ -98,8 +104,8 @@ export async function getCadastroPermission(db, id) {
     pode_cadastrar: allowed,
     papel: role,
     mensagem: allowed
-      ? "Sua conta tem permissão para cadastrar atividades no Organiza Isso."
-      : "Sua conta não tem permissão para cadastrar atividades. Apenas proprietário, administrador e editor podem cadastrar. Solicite acesso a um administrador."
+      ? "Sua conta tem permissão para cadastrar atividades, artigos e temas no Organiza Isso."
+      : "Sua conta não tem permissão para cadastrar atividades, artigos ou temas. Apenas proprietário, administrador e editor podem cadastrar."
   };
 }
 
@@ -307,8 +313,11 @@ async function prepareCompletion(args, db, id) {
 
 export { validateCreation, prepareCompletion, resolveToolName };
 
+const articleHandlers = createArticleHandlers({ checkId, clampText, prepare, getCadastroPermission });
+
 export async function run(name, args, db, user) {
   const id = user.id;
+  if (Object.hasOwn(articleHandlers, name)) return articleHandlers[name](args, db, id);
   if (name === "listar_atividades") {
     const limit = Math.min(100, Math.max(1, Number(args.limite || 30)));
     const { data, error } = await db.from("activities").select("id,title,subject,type,modality,due_at,additional_due_dates,points,description,pdf_url").order("due_at", { ascending: true }).limit(300);
@@ -391,6 +400,8 @@ export async function run(name, args, db, user) {
       rpc = "execute_mcp_edit_action";
     } else if (proposal.action_type === "create_activity" && proposal.payload?.link_material) {
       rpc = "execute_mcp_activity_with_pdf";
+    } else if (proposal.action_type === "manage_articles" || proposal.action_type === "manage_article_teams") {
+      rpc = "execute_mcp_article_action";
     }
     const { data, error } = await db.rpc(rpc, { p_id: proposal.id });
     if (error) throw error;
@@ -416,8 +427,8 @@ export default async function handler(req, res) {
   // ferramentas e securitySchemes antes de apresentar a conexao OAuth.
   if (request.method === "initialize") return res.status(200).json(reply(request.id, {
     protocolVersion: VERSION, capabilities: { tools: { listChanged: false } },
-    serverInfo: { name: "organiza-isso", version: "0.7.1" },
-    instructions: "Sempre chame verificar_permissao_cadastro antes de pedir os dados de uma nova atividade. Se a conta não tiver permissão, informe e interrompa o cadastro. Com permissão, ofereça incluir o link do PDF do material da aula como opcional. Ações de escrita exigem resumo e confirmação explícita do usuário NA CONVERSA; não exigir aprovação em outra aba. Login OAuth individual obrigatório."
+    serverInfo: { name: "organiza-isso", version: "0.8.0" },
+    instructions: "Use verificar_permissao_cadastro antes de pedir dados para publicar atividade, artigo ou tema. Ofereça o link opcional do PDF do material em novas atividades. Para escolher artigos, consulte listar_artigos e listar_equipes_artigos, confirme os IDs e pergunte se houver ambiguidade. Ações de escrita exigem resumo e confirmação explícita do usuário na conversa. Login OAuth individual obrigatório."
   }));
   if (request.method === "ping") return res.status(200).json(reply(request.id, {}));
   if (request.method === "tools/list") return res.status(200).json(reply(request.id, { tools }));

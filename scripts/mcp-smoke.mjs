@@ -16,10 +16,14 @@ function invoke(fn, method, body, headers = {}) {
 const base = { jsonrpc: "2.0", id: 1 };
 const init = await invoke(handler, "POST", {...base,method:"initialize",params:{}});
 assert.equal(init.statusCode, 200);
-assert.equal(init.data.result.serverInfo.version, "0.7.1");
+assert.equal(init.data.result.serverInfo.version, "0.8.0");
 const tools = await invoke(handler, "POST", {...base,method:"tools/list"});
 assert.equal(tools.statusCode, 200);
-assert.equal(tools.data.result.tools.length, 9);
+assert.equal(tools.data.result.tools.length, 17);
+for (const name of ["listar_disciplinas", "listar_artigos", "listar_equipes_artigos", "preparar_artigo",
+  "preparar_escolha_artigo", "preparar_vinculo_artigo", "preparar_equipe_artigos", "preparar_convite_equipe_artigos"]) {
+  assert.ok(tools.data.result.tools.some(tool => tool.name === name), name);
+}
 assert.deepEqual(tools.data.result.tools.find(x=>x.name==="confirmar_acao").inputSchema.required,["proposta_id","confirmado_na_conversa"]);
 assert.equal(tools.data.result.tools.find(t=>t.name==="preparar_edicao").inputSchema.required[0],"atividade_id");
 assert.equal(tools.data.result.tools.find(t=>t.name==="verificar_permissao_cadastro").annotations.readOnlyHint,true);
@@ -226,6 +230,49 @@ await run("confirmar_acao", { proposta_id: confirmationId, confirmado_na_convers
 assert.equal(materialCalls.length, 0);
 await run("confirmar_acao", { proposta_id: confirmationId, confirmado_na_conversa: true }, materialDb, { id });
 assert.deepEqual(materialCalls.map(call => call.name), ["approve_mcp_pending_action", "execute_mcp_activity_with_pdf"]);
+for (const actionType of ["manage_articles", "manage_article_teams"]) {
+ const { db: articleDb, calls: articleCalls } = proposalDb(actionType);
+ await run("confirmar_acao", { proposta_id: confirmationId, confirmado_na_conversa: false }, articleDb, { id });
+ assert.equal(articleCalls.length, 0);
+ await run("confirmar_acao", { proposta_id: confirmationId, confirmado_na_conversa: true }, articleDb, { id });
+ assert.deepEqual(articleCalls.map(call => call.name), ["approve_mcp_pending_action", "execute_mcp_article_action"]);
+}
+const topic = {
+ id: activity, title: "Artigo", subject: "Redes", item_type: "Artigo",
+ notes: "Anotações\nhttps://example.test/artigo.pdf", allow_multiple_teams: false, activity_id: null
+};
+let articleDraft;
+const articleDb = {
+ from(table) {
+  if (table === "profiles") return profileDb("editor").from(table);
+  if (table === "subjects") return { select: () => ({ eq: () => ({
+   limit: async () => ({ data: [{ name: "Redes" }], error: null })
+  }) }) };
+  if (table === "topic_items") return { select: () => ({ eq: () => ({
+   maybeSingle: async () => ({ data: topic, error: null })
+  }) }) };
+  assert.equal(table, "mcp_pending_actions");
+  return { insert(row) {
+   articleDraft = row;
+   return { select: () => ({ single: async () => ({ data: { id: confirmationId }, error: null }) }) };
+  } };
+ }
+};
+assert.equal((await run("preparar_artigo", { operacao: "cadastrar" }, profileDb("student"), { id })).estado, "SEM_PERMISSAO");
+await assert.rejects(() => run("preparar_artigo", {
+ operacao: "cadastrar", titulo: "Artigo", disciplina: "Redes", link_pdf: "javascript:alert(1)"
+}, articleDb, { id }), /link HTTP ou HTTPS/);
+assert.equal(articleDraft, undefined);
+await run("preparar_artigo", {
+ operacao: "cadastrar", titulo: "Artigo", disciplina: "Redes", regra: "compartilhado", link_pdf: "https://example.test/material.pdf"
+}, articleDb, { id });
+assert.equal(articleDraft.action_type, "manage_articles");
+assert.equal(articleDraft.payload.values.allow_multiple_teams, true);
+assert.equal(articleDraft.payload.values.notes, "https://example.test/material.pdf");
+await run("preparar_artigo", { operacao: "editar", artigo_id: topic.id, observacoes: "Novas anotações" }, articleDb, { id });
+assert.equal(articleDraft.payload.values.notes, "Novas anotações\nhttps://example.test/artigo.pdf");
+await run("preparar_artigo", { operacao: "editar", artigo_id: topic.id, link_pdf: "" }, articleDb, { id });
+assert.equal(articleDraft.payload.values.notes, "Anotações");
 const {db:expired,calls:expiredCalls}=proposalDb("create_activity",false,"2000-01-01T00:00:00Z");
 await assert.rejects(()=>run("confirmar_acao",{proposta_id:confirmationId,confirmado_na_conversa:true},expired,{id}),/expirou/);
 assert.equal(expiredCalls.length,0);

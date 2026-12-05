@@ -7,9 +7,20 @@ Servidor MCP: `https://organizaisso.vercel.app/api/mcp`.
 - Preparação: `preparar_atividade`, `preparar_edicao`, `preparar_conclusao`.
 - Execução: `confirmar_acao`, com `proposta_id` e `confirmado_na_conversa: true` depois de confirmação explícita da pessoa.
 
+## Artigos & Equipes
+
+- Consulte `listar_artigos` para encontrar artigos ou temas, abrir o link do PDF e conferir disponibilidade, escolhas, integrantes e atividades vinculadas. Consulte `listar_disciplinas` para obter o nome cadastrado da disciplina.
+- Após verificar a permissão de cadastro, use `preparar_artigo` para publicar, editar ou excluir um artigo ou tema. O link do PDF fica em uma linha própria nas observações, como no site. Cadastros usam a regra exclusiva por padrão. Na edição, envie apenas os campos que vão mudar.
+- Use `listar_equipes_artigos` para consultar equipes e convites. Use `preparar_escolha_artigo` para escolher ou remover uma escolha de uma equipe específica. Se houver mais de uma equipe possível, confirme qual usar. A escolha exige que a conta seja integrante aceita. As funções do site aplicam as regras de exclusividade e de escolha por atividade.
+- Use `preparar_equipe_artigos` para criar ou editar equipes e `preparar_convite_equipe_artigos` para aceitar, recusar ou cancelar convites pendentes. Só a pessoa responsável pode editar a equipe ou cancelar convites enviados.
+- Use `preparar_vinculo_artigo` para adicionar ou remover uma referência na tela da atividade. O campo `atividade_id` de `preparar_artigo` controla a distribuição por equipes, que requer uma atividade em dupla ou grupo da mesma disciplina.
+- As preparações acima seguem o mesmo fluxo de `confirmar_acao` das atividades. O banco aplica a ação e consome a proposta na mesma transação.
+
+Para ativar a escrita de Artigos & Equipes em um ambiente existente, aplique a migração [20261205002500_mcp_articles_and_teams.sql](../supabase/migrations/20261205002500_mcp_articles_and_teams.sql) no projeto Supabase antes de usar as novas propostas. As consultas usam as tabelas existentes.
+
 ## Confirmação na própria conversa (sem abrir outra aba)
 1. O assistente verifica as permissões da conta OAuth quando necessário e reúne os dados.
-2. Uma das ferramentas `preparar_*` valida e cria uma proposta da conta, com resumo e expiração de 20 minutos. Nenhum dado da atividade é gravado.
+2. Uma das ferramentas `preparar_*` valida e cria uma proposta da conta, com resumo e expiração de 20 minutos. A alteração solicitada fica pendente.
 3. O assistente apresenta o resumo completo **na conversa** e pergunta se a pessoa confirma aquela operação específica.
 4. Se a resposta for negativa, ambígua ou inexistente, **não executa**. Se a pessoa confirmar explicitamente na conversa, o assistente chama `confirmar_acao` com o ID da proposta e `confirmado_na_conversa: true`.
 5. O MCP registra a aprovação da proposta por meio da RPC do próprio usuário e executa a RPC aplicável; o banco verifica propriedade, prazo, permissões e impede repetir a mesma gravação.
