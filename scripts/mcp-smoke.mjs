@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import handler, { validateCreation, prepareCompletion, prepareActivityEdit, resolveToolName, getCadastroPermission, run } from "../api/mcp.js";
 import metadata from "../api/mcp/oauth-protected-resource.js";
+import { splitTopicNotes, supportsTopicPdf } from "../topic-pdf.js";
 
 function invoke(fn, method, body, headers = {}) {
   const res = {
@@ -237,10 +238,10 @@ for (const actionType of ["manage_articles", "manage_article_teams"]) {
  await run("confirmar_acao", { proposta_id: confirmationId, confirmado_na_conversa: true }, articleDb, { id });
  assert.deepEqual(articleCalls.map(call => call.name), ["approve_mcp_pending_action", "execute_mcp_article_action"]);
 }
-const topic = {
- id: activity, title: "Artigo", subject: "Redes", item_type: "Artigo",
- notes: "Anotações\nhttps://example.test/artigo.pdf", allow_multiple_teams: false, activity_id: null
-};
+const topicPdf = "https://drive.google.com/file/d/example-public-id/view?usp=drivesdk";
+const replacementPdf = "https://example.test/material.pdf";
+const observations = "Anotações com referência https://example.test/programa.";
+let topic;
 let articleDraft;
 const articleDb = {
  from(table) {
@@ -248,14 +249,36 @@ const articleDb = {
   if (table === "subjects") return { select: () => ({ eq: () => ({
    limit: async () => ({ data: [{ name: "Redes" }], error: null })
   }) }) };
-  if (table === "topic_items") return { select: () => ({ eq: () => ({
-   maybeSingle: async () => ({ data: topic, error: null })
-  }) }) };
-  assert.equal(table, "mcp_pending_actions");
-  return { insert(row) {
-   articleDraft = row;
-   return { select: () => ({ single: async () => ({ data: { id: confirmationId }, error: null }) }) };
-  } };
+  if (table === "mcp_pending_actions") return {
+   insert(row) {
+    articleDraft = { ...row, id: confirmationId, expires_at: "2099-01-01T00:00:00Z" };
+    return { select: () => ({ single: async () => ({ data: articleDraft, error: null }) }) };
+   },
+   select() { return this; },
+   eq() { return this; },
+   async maybeSingle() { return { data: articleDraft, error: null }; }
+  };
+  const listing = ["topic_items", "topic_claims", "topic_teams", "topic_team_members", "user_directory", "activities", "activity_topic_links"];
+  assert.ok(listing.includes(table), table);
+  return {
+   select() { return this; },
+   eq() { return this; },
+   order() { return this; },
+   async maybeSingle() { return { data: topic, error: null }; },
+   async range() { return { data: table === "topic_items" && topic ? [topic] : [], error: null }; }
+  };
+ },
+ async rpc(name, { p_id }) {
+  assert.equal(p_id, articleDraft.id);
+  if (name === "approve_mcp_pending_action") {
+   articleDraft.approved_at = "2026-12-05T00:00:00Z";
+   return { data: true, error: null };
+  }
+  assert.equal(name, "execute_mcp_article_action");
+  assert.ok(articleDraft.approved_at);
+  topic = { id: activity, ...articleDraft.payload.values };
+  articleDraft.consumed_at = articleDraft.approved_at;
+  return { data: { sucesso: true, artigo_id: topic.id }, error: null };
  }
 };
 assert.equal((await run("preparar_artigo", { operacao: "cadastrar" }, profileDb("student"), { id })).estado, "SEM_PERMISSAO");
@@ -263,16 +286,56 @@ await assert.rejects(() => run("preparar_artigo", {
  operacao: "cadastrar", titulo: "Artigo", disciplina: "Redes", link_pdf: "javascript:alert(1)"
 }, articleDb, { id }), /link HTTP ou HTTPS/);
 assert.equal(articleDraft, undefined);
-await run("preparar_artigo", {
- operacao: "cadastrar", titulo: "Artigo", disciplina: "Redes", regra: "compartilhado", link_pdf: "https://example.test/material.pdf"
+const confirmArticle = confirmed => run("confirmar_acao", {
+ proposta_id: confirmationId, confirmado_na_conversa: confirmed
 }, articleDb, { id });
-assert.equal(articleDraft.action_type, "manage_articles");
-assert.equal(articleDraft.payload.values.allow_multiple_teams, true);
-assert.equal(articleDraft.payload.values.notes, "https://example.test/material.pdf");
-await run("preparar_artigo", { operacao: "editar", artigo_id: topic.id, observacoes: "Novas anotações" }, articleDb, { id });
-assert.equal(articleDraft.payload.values.notes, "Novas anotações\nhttps://example.test/artigo.pdf");
-await run("preparar_artigo", { operacao: "editar", artigo_id: topic.id, link_pdf: "" }, articleDb, { id });
-assert.equal(articleDraft.payload.values.notes, "Anotações");
+async function assertListedPdf(expectedPdf, expectedNotes) {
+ const { artigos: [listed] } = await run("listar_artigos", { artigo_id: activity }, articleDb, { id });
+ assert.equal(listed.artigo_id, activity);
+ assert.equal(listed.link_pdf, expectedPdf);
+ assert.equal(listed.observacoes, expectedNotes);
+}
+
+for (const tipo of ["Artigo", "Tema"]) {
+ topic = undefined;
+ const creation = await run("preparar_artigo", {
+  operacao: "cadastrar", titulo: tipo, tipo, disciplina: "Redes", regra: "compartilhado",
+  observacoes: observations, link_pdf: topicPdf
+ }, articleDb, { id });
+ assert.equal(creation.resumo.link_pdf, topicPdf);
+ assert.equal(creation.resumo.observacoes, observations);
+ assert.equal(articleDraft.action_type, "manage_articles");
+ assert.equal(articleDraft.payload.values.allow_multiple_teams, true);
+ assert.equal(articleDraft.payload.values.notes, `${observations}\n${topicPdf}`);
+ await confirmArticle(false);
+ assert.equal(topic, undefined);
+ assert.equal((await confirmArticle(true)).artigo_id, activity);
+ await assertListedPdf(topicPdf, observations);
+
+ const edit = args => run("preparar_artigo", { operacao: "editar", artigo_id: activity, ...args }, articleDb, { id });
+ await edit({ titulo: "Título revisado" });
+ assert.equal(articleDraft.payload.values.notes, topic.notes);
+ await confirmArticle(true);
+ await edit({ observacoes: "Novas anotações" });
+ assert.equal(articleDraft.payload.values.notes, `Novas anotações\n${topicPdf}`);
+ await confirmArticle(true);
+ await assertListedPdf(topicPdf, "Novas anotações");
+
+ await edit({ link_pdf: replacementPdf });
+ assert.equal(articleDraft.payload.values.notes, `Novas anotações\n${replacementPdf}`);
+ await confirmArticle(true);
+ await assertListedPdf(replacementPdf, "Novas anotações");
+
+ const removal = await edit({ link_pdf: "" });
+ assert.equal(removal.resumo.link_pdf, null);
+ assert.equal(articleDraft.payload.values.notes, "Novas anotações");
+ await confirmArticle(true);
+ await assertListedPdf(null, "Novas anotações");
+}
+assert.deepEqual(splitTopicNotes(`  ${observations}\r\n  ${topicPdf}  \r\n`), { observations, pdfUrl: topicPdf });
+assert.deepEqual(splitTopicNotes(`Veja ${topicPdf}`), { observations: `Veja ${topicPdf}`, pdfUrl: null });
+assert.equal(splitTopicNotes("javascript:alert(1)").pdfUrl, null);
+assert.equal(supportsTopicPdf("Outro"), false);
 const {db:expired,calls:expiredCalls}=proposalDb("create_activity",false,"2000-01-01T00:00:00Z");
 await assert.rejects(()=>run("confirmar_acao",{proposta_id:confirmationId,confirmado_na_conversa:true},expired,{id}),/expirou/);
 assert.equal(expiredCalls.length,0);

@@ -10277,6 +10277,7 @@
     import { createClient } from "@supabase/supabase-js";
     import { compareActivityDisplayOrder } from "./activity-order.js";
     import { getActivityPdfUrl } from "./activity-pdf.js";
+    import { splitTopicNotes, supportsTopicPdf } from "./topic-pdf.js";
 
     const supabaseClient = createClient(
       import.meta.env.VITE_SUPABASE_URL,
@@ -13610,18 +13611,18 @@
             }).join("")
           : '<span style="font-size:.76rem;color:var(--muted-dark);font-style:italic;">Nenhuma equipe escolheu esta opção ainda.</span>';
 
-        const isArticle = (topic.item_type || "Artigo") === "Artigo";
-        const noteLines = String(topic.notes || "").split(/\r?\n/);
-        const pdfLineIndex = isArticle ? noteLines.findIndex(line => /^https?:\/\/\S+$/i.test(line.trim()) && getActivityPdfUrl(line.trim())) : -1;
-        const pdfUrl = pdfLineIndex >= 0 ? getActivityPdfUrl(noteLines[pdfLineIndex].trim()) : null;
-        const visibleNotes = noteLines.filter((_, index) => index !== pdfLineIndex).join("\n").trim();
+        const supportsPdf = supportsTopicPdf(topic.item_type);
+        const { pdfUrl, observations: visibleNotes } = supportsPdf
+          ? splitTopicNotes(topic.notes)
+          : { pdfUrl: null, observations: String(topic.notes || "").trim() };
         const notesHtml = visibleNotes
-          ? (!isArticle && /^https?:\/\/\S+$/i.test(visibleNotes) && getActivityPdfUrl(visibleNotes)
+          ? (!supportsPdf && /^https?:\/\/\S+$/i.test(visibleNotes) && getActivityPdfUrl(visibleNotes)
               ? `<a class="content-action" href="${escapeHtml(visibleNotes)}" target="_blank" rel="noopener noreferrer">Abrir material</a>`
               : `<p class="topic-notes">${escapeHtml(visibleNotes)}</p>`)
           : "";
         const topicPdfIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3v5h5M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM9 13h6m-6 4h6"/></svg>';
-        const pdfActionHtml = isArticle ? (pdfUrl
+        const showPdfAction = Boolean(pdfUrl) || (topic.item_type || "Artigo") === "Artigo";
+        const pdfActionHtml = showPdfAction ? (pdfUrl
           ? `<a class="content-action topic-pdf-action" href="${escapeHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir PDF" title="Abrir PDF">${topicPdfIcon}<span class="topic-pdf-label">Abrir PDF</span></a>`
           : `<button type="button" class="content-action topic-pdf-action" disabled aria-label="Abrir PDF (sem arquivo associado)" title="Nenhum PDF associado">${topicPdfIcon}<span class="topic-pdf-label">Abrir PDF</span></button>`)
           : "";
@@ -13715,7 +13716,7 @@
               ${teamsHtml}
             </div>
 
-            <div class="topic-card-actions${isArticle ? " has-pdf" : ""}">
+            <div class="topic-card-actions${showPdfAction ? " has-pdf" : ""}">
               ${actionHtml}
               ${pdfActionHtml}
             </div>
