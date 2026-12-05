@@ -9,6 +9,8 @@ Servidor MCP: `https://organizaisso.vercel.app/api/mcp`.
 
 ## Artigos & Equipes
 
+- Cada artigo ou tema tem um prazo de escolha. Quando vinculado a uma atividade de distribuicao, herda a ultima data dessa atividade. Sem vinculo, informe o campo `prazo` (ISO 8601 com fuso horario) em `preparar_artigo`. A consulta retorna `prazo` e `prazo_encerrado`; escolhas novas sao bloqueadas no servidor e no banco apos o prazo. Escolhas anteriores e acesso ao PDF sao preservados.
+
 - Consulte `listar_artigos` para encontrar artigos ou temas, abrir o link do PDF e conferir disponibilidade, escolhas, integrantes e atividades vinculadas. Consulte `listar_disciplinas` para obter o nome cadastrado da disciplina.
 - Após verificar a permissão de cadastro, use `preparar_artigo` para publicar, editar ou excluir um artigo ou tema. Envie o endereço HTTP(S) em `link_pdf`. URLs de arquivos do Google Drive funcionam sem a extensão `.pdf`. O MCP usa o mesmo armazenamento do formulário manual, com a URL em linha própria. A consulta retorna `link_pdf` separado das observações. Para editar, omita `link_pdf` para preservá-lo, informe outro endereço para substituí-lo ou envie `""` para removê-lo. Cadastros usam a regra exclusiva por padrão.
 - Use `listar_equipes_artigos` para consultar equipes e convites. Use `preparar_escolha_artigo` para escolher ou remover uma escolha de uma equipe específica. Se houver mais de uma equipe possível, confirme qual usar. A escolha exige que a conta seja integrante aceita. As funções do site aplicam as regras de exclusividade e de escolha por atividade.

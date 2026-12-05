@@ -427,7 +427,7 @@ export default async function handler(req, res) {
   // ferramentas e securitySchemes antes de apresentar a conexao OAuth.
   if (request.method === "initialize") return res.status(200).json(reply(request.id, {
     protocolVersion: VERSION, capabilities: { tools: { listChanged: false } },
-    serverInfo: { name: "organiza-isso", version: "0.8.0" },
+    serverInfo: { name: "organiza-isso", version: "0.8.1" },
     instructions: "Use verificar_permissao_cadastro antes de pedir dados para publicar atividade, artigo ou tema. Ofereça o link opcional do PDF do material em novas atividades. Para escolher artigos, consulte listar_artigos e listar_equipes_artigos, confirme os IDs e pergunte se houver ambiguidade. Ações de escrita exigem resumo e confirmação explícita do usuário na conversa. Login OAuth individual obrigatório."
   }));
   if (request.method === "ping") return res.status(200).json(reply(request.id, {}));

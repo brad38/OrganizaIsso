@@ -8554,6 +8554,31 @@
     background: #131519;
   }
 }
+    .topic-deadline { white-space: normal; }
+    .topic-deadline.expired { color: #FBBF24; }
+    .topic-choice-closed { cursor: default; }
+    #topicChoiceDue { color-scheme: dark; min-width: 0; width: 100%; }
+    #topicChoiceDue:disabled { opacity: .75; }
+    @media (min-width: 821px) {
+      .app .topic-card {
+        height: 430px;
+        min-height: 430px;
+        max-height: 430px;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) 146px auto;
+        gap: 12px;
+        overflow: hidden;
+      }
+      .app .topic-card-main { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+      .app .topic-card-main > :not(.topic-notes) { flex-shrink: 0; }
+      .app .topic-teams-box { box-sizing: border-box; height: 146px; min-height: 146px; max-height: 146px; overflow-y: auto; }
+      .app .topic-teams-box > * { flex-shrink: 0; }
+      .app .topic-card-actions { min-height: 44px; }
+    }
+    @media (max-width: 820px) {
+      .app .topic-teams-box { box-sizing: border-box; height: 112px; min-height: 112px; max-height: 112px; overflow-y: auto; overscroll-behavior: contain; }
+      .app .topic-teams-box > * { flex-shrink: 0; }
+    }
 </style>
 </head>
 <body>
@@ -9501,6 +9526,12 @@
           </div>
 
           <div class="field full">
+            <label for="topicChoiceDue">Prazo máximo</label>
+            <input type="datetime-local" id="topicChoiceDue" required />
+            <span id="topicChoiceDueHint" style="font-size:.7rem;color:var(--muted-dark);margin-top:5px;"></span>
+          </div>
+
+          <div class="field full">
             <label>Regra de Distribuição entre Equipes</label>
             <div style="display:flex;flex-direction:column;gap:8px;">
               <label class="rule-card-option">
@@ -10278,6 +10309,7 @@
     import { compareActivityDisplayOrder } from "./activity-order.js";
     import { getActivityPdfUrl } from "./activity-pdf.js";
     import { splitTopicNotes, supportsTopicPdf } from "./topic-pdf.js";
+    import { topicChoiceDeadline, topicChoiceClosed } from "./topic-deadline.js";
 
     const supabaseClient = createClient(
       import.meta.env.VITE_SUPABASE_URL,
@@ -12869,7 +12901,7 @@
       const [itemsResult, linksResult, teamsResult, membersResult, claimsResult, directoryResult] = await Promise.all([
         supabaseClient
           .from("topic_items")
-          .select("id,title,subject,item_type,notes,allow_multiple_teams,activity_id,created_by,created_at")
+          .select("id,title,subject,item_type,notes,allow_multiple_teams,activity_id,choice_due_at,created_by,created_at")
           .order("created_at", { ascending: true }),
         supabaseClient
           .from("activity_topic_links")
@@ -13014,6 +13046,12 @@
       });
     }
 
+    function topicLocalDateValue(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (!Number.isFinite(d.getTime())) return "";
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    }
     function setTopicActivity(activityId = "") {
       selectedTopicActivityId = activityId || "";
       $("#topicActivityId").value = selectedTopicActivityId;
@@ -13021,6 +13059,13 @@
       const activity = activities.find(item => item.id === selectedTopicActivityId);
       $("#topicActivityLabel").textContent = activity?.title || "Nenhuma atividade vinculada";
       $("#topicActivityLabel").classList.toggle("placeholder", !activity);
+      const deadlineField = $("#topicChoiceDue");
+      deadlineField.disabled = Boolean(activity);
+      deadlineField.required = !activity;
+      if (activity) deadlineField.value = topicLocalDateValue(topicChoiceDeadline({ activity_id: activity.id }, activity));
+      $("#topicChoiceDueHint").textContent = activity
+        ? "Prazo herdado da última data da atividade vinculada."
+        : "Defina até quando uma equipe pode escolher esta opção.";
 
       $("#topicActivityMenu").querySelectorAll("[data-topic-activity]").forEach(option => {
         option.classList.toggle(
@@ -13127,6 +13172,7 @@
         });
 
         selectedTopicActivityId = topic.activity_id || "";
+        $("#topicChoiceDue").value = topicLocalDateValue(topic.choice_due_at);
       } else {
         setTopicSubject("");
         setTopicType("Artigo");
@@ -13535,7 +13581,7 @@
         const claims = getTopicClaims(topic.id);
         const isLocked = !topic.allow_multiple_teams && claims.length > 0;
 
-        if (topicFilter === "available" && isLocked) return false;
+        if (topicFilter === "available" && (isLocked || topicChoiceClosed(topic, getLinkedTopicActivity(topic)))) return false;
         if (topicFilter === "claimed" && claims.length === 0) return false;
         if (selectedTopicSubject && topic.subject !== selectedTopicSubject) return false;
 
@@ -13573,6 +13619,8 @@
         const isLocked = !topic.allow_multiple_teams && claims.length > 0;
         const myClaim = claims.find(claim => isCurrentUserInTopicTeam(claim.team_id));
         const linkedActivity = getLinkedTopicActivity(topic);
+        const choiceDue = topicChoiceDeadline(topic, linkedActivity);
+        const choiceClosed = topicChoiceClosed(topic, linkedActivity);
 
         const teamsHtml = claims.length
           ? claims.map(claim => {
@@ -13631,6 +13679,8 @@
 
         if (myClaim) {
           actionHtml = '<span class="content-action">Sua equipe escolheu</span>';
+        } else if (choiceClosed) {
+          actionHtml = '<span class="content-action topic-choice-closed" aria-disabled="true">Prazo encerrado</span>';
         } else if (isLocked) {
           actionHtml = '<span class="content-action" aria-disabled="true">Já escolhido</span>';
         } else {
@@ -13692,6 +13742,7 @@
                 <span class="topic-rule-badge ${topic.allow_multiple_teams ? "shared" : "exclusive"}">
                   ${topic.allow_multiple_teams ? "Múltiplas equipes" : "1 equipe por opção"}
                 </span>
+                <span class="topic-rule-badge topic-deadline${choiceClosed ? " expired" : ""}">${choiceDue ? (choiceClosed ? "Encerrado: " : "Até: ") + escapeHtml(formatDate(choiceDue)) : "Sem prazo definido"}</span>
               </div>
 
               ${linkedActivity ? `
@@ -13943,6 +13994,11 @@
       const topic = topicItems.find(item => item.id === topicId);
       if (!topic) return;
 
+      if (topicChoiceClosed(topic, getLinkedTopicActivity(topic))) {
+        alert("O prazo para escolher este artigo ou tema foi encerrado.");
+        renderTopics();
+        return;
+      }
       const claims = getTopicClaims(topic.id);
       if (!topic.allow_multiple_teams && claims.length) {
         alert("Este artigo ou tema já foi escolhido por outra equipe.");
@@ -16890,6 +16946,13 @@
       const itemType = $("#topicType").value || "Artigo";
       const notes = $("#topicNotes").value.trim();
       const activityId = $("#topicActivityId").value || null;
+      const dueValue = $("#topicChoiceDue").value;
+      const choiceDue = dueValue && Number.isFinite(new Date(dueValue).getTime()) ? new Date(dueValue).toISOString() : null;
+      if (!activityId && !choiceDue) {
+        alert("Informe o prazo máximo ou vincule uma atividade.");
+        $("#topicChoiceDue").focus();
+        return;
+      }
       const rule = document.querySelector('input[name="topicRule"]:checked')?.value || "exclusive";
       const saveBtn = $("#saveTopicBtn");
       const isEditing = Boolean(editingTopicId);
@@ -16917,7 +16980,8 @@
           item_type: itemType,
           notes: notes || null,
           allow_multiple_teams: rule === "shared",
-          activity_id: activityId
+          activity_id: activityId,
+          choice_due_at: activityId ? null : choiceDue
         };
 
         const query = supabaseClient.from("topic_items");
@@ -17057,6 +17121,13 @@
       const topicId = $("#topicClaimId").value;
       const teamId = $("#topicTeamId").value;
       const confirmBtn = $("#confirmTopicClaimBtn");
+      const topic = topicItems.find(item => item.id === topicId);
+      if (!topic || topicChoiceClosed(topic, getLinkedTopicActivity(topic))) {
+        alert("O prazo para escolher este artigo ou tema foi encerrado.");
+        $("#topicClaimModal").classList.remove("open");
+        renderTopics();
+        return;
+      }
 
       if (!teamId) {
         $("#topicTeamTrigger").focus();
@@ -17076,7 +17147,10 @@
 
           const message = String(error.message || "");
 
-          if (message.includes("team already chose another topic for this activity")) {
+          if (message.includes("topic choice deadline")) {
+            alert("O prazo para escolher este artigo ou tema foi encerrado.");
+            $("#topicClaimModal").classList.remove("open");
+          } else if (message.includes("team already chose another topic for this activity")) {
             alert("Essa equipe já escolheu outro artigo ou tema vinculado a esta atividade.");
           } else if (message.includes("already chosen")) {
             alert("Esse artigo ou tema acabou de ser escolhido por outra equipe.");
@@ -18345,6 +18419,17 @@
     $("#searchInput").addEventListener("input", renderList);
     $("#contentsSearchInput").addEventListener("input", renderContents);
     $("#topicSearchInput").addEventListener("input", renderTopics);
+    let lastTopicDeadlineState = "";
+    function refreshTopicDeadlineState() {
+      if (activeSection !== "topics") return;
+      const state = topicItems.map(topic => topic.id + ":" + topicChoiceClosed(topic, getLinkedTopicActivity(topic))).join("|");
+      if (state !== lastTopicDeadlineState) {
+        lastTopicDeadlineState = state;
+        renderTopics();
+      }
+    }
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshTopicDeadlineState(); });
+    setInterval(refreshTopicDeadlineState, 15000);
 
     $$(".tab-btn[data-filter]").forEach(tab => {
       tab.addEventListener("click", () => {

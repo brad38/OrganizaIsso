@@ -17,7 +17,7 @@ function invoke(fn, method, body, headers = {}) {
 const base = { jsonrpc: "2.0", id: 1 };
 const init = await invoke(handler, "POST", {...base,method:"initialize",params:{}});
 assert.equal(init.statusCode, 200);
-assert.equal(init.data.result.serverInfo.version, "0.8.0");
+assert.equal(init.data.result.serverInfo.version, "0.8.1");
 const tools = await invoke(handler, "POST", {...base,method:"tools/list"});
 assert.equal(tools.statusCode, 200);
 assert.equal(tools.data.result.tools.length, 17);
@@ -300,7 +300,7 @@ for (const tipo of ["Artigo", "Tema"]) {
  topic = undefined;
  const creation = await run("preparar_artigo", {
   operacao: "cadastrar", titulo: tipo, tipo, disciplina: "Redes", regra: "compartilhado",
-  observacoes: observations, link_pdf: topicPdf
+  observacoes: observations, link_pdf: topicPdf, prazo: "2099-01-01T00:00:00Z"
  }, articleDb, { id });
  assert.equal(creation.resumo.link_pdf, topicPdf);
  assert.equal(creation.resumo.observacoes, observations);
